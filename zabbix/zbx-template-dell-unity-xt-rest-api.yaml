@@ -1,0 +1,2517 @@
+zabbix_export:
+  version: '7.2'
+  template_groups:
+    - uuid: 2ea6d5c459444d8eb397e3c2a31b9303
+      name: Templates/SAN
+  templates:
+    - uuid: 744c4756971e479ab3c9084d0642b627
+      template: Dell EMC Unity XT by REST API
+      name: Dell EMC Unity XT by REST API
+      description: |
+        Dell EMC Unity XT by REST API Template for Zabbix 7.2+.
+        Unifies SAN Performance, Full Hardware & Environmental Sensors, Unisphere Alerts, Data Reduction Efficiency, Host Multipath, Replication, and NAS/Filesystem monitoring in one host.
+        Requires dell_unity_xt_collector.py in /usr/lib/zabbix/externalscripts/.
+      groups:
+        - name: Templates/SAN
+      items:
+        - uuid: 1f9c2a2b28464dd4a5558d423f892094
+          name: 'Collector: Discovery (LLD)'
+          type: EXTERNAL
+          key: 'dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=discovery","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"]'
+          delay: 15m
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: collector
+          triggers:
+            - uuid: f3453902e0db4c6a9dae9106447c0c2f
+              expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=discovery","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],#3)>0'
+              name: '[COLLECTOR] {HOST.NAME} | Discovery script failed (3x)'
+              priority: HIGH
+            - uuid: 7fa4df68f1ad4657ab5fd1d49c679f75
+              expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=discovery","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],1h)=1'
+              name: '[COLLECTOR] {HOST.NAME} | Discovery data missing for 1h'
+              priority: HIGH
+        - uuid: d5921ec9f180480ea31d001c19574c87
+          name: 'Collector: Performance & Alerts (Fast)'
+          type: EXTERNAL
+          key: 'dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=fast","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}","--interval={$UNITY.METRIC.INTERVAL}"]'
+          delay: 1m
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: collector
+          triggers:
+            - uuid: 3773dad746604a8497f1053e9278be5a
+              expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=fast","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}","--interval={$UNITY.METRIC.INTERVAL}"],#3)>0'
+              name: '[COLLECTOR] {HOST.NAME} | Fast performance collector failed (3x)'
+              priority: HIGH
+            - uuid: 4ff00e5224624a18a7dfed546b6bd087
+              expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=fast","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}","--interval={$UNITY.METRIC.INTERVAL}"],15m)=1'
+              name: '[COLLECTOR] {HOST.NAME} | Performance telemetry missing for 15m'
+              priority: HIGH
+        - uuid: 700a6215fbe94c3c95035bb523c80b31
+          name: 'Collector: Hardware & Inventory (Slow)'
+          type: EXTERNAL
+          key: 'dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=slow","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"]'
+          delay: 5m
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: collector
+          triggers:
+            - uuid: 629a8de722ed446bb0095bd5d4a98d0d
+              expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=slow","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],#3)>0'
+              name: '[COLLECTOR] {HOST.NAME} | Slow hardware collector failed (3x)'
+              priority: HIGH
+            - uuid: 8e5fc004f63d482185c2b712cb1ab4f1
+              expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=slow","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],30m)=1'
+              name: '[COLLECTOR] {HOST.NAME} | Hardware telemetry missing for 30m'
+              priority: HIGH
+        - uuid: 7ad37bbc0b524c10abbf06fde7242f12
+          name: 'System: Model'
+          type: TRAP
+          key: unity.system.model
+          history: 30d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: system
+        - uuid: 59ce24af626b4f0e8d8d429f860ea659
+          name: 'System: Serial Number'
+          type: TRAP
+          key: unity.system.serialNumber
+          history: 30d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: system
+        - uuid: 3c9a7f9bf81e4684abfce3c70e5a0327
+          name: 'System: Software Version'
+          type: TRAP
+          key: unity.system.softwareVersion
+          history: 90d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 9eb9d0db46a449169490e53fb91dece1
+              expression: change(/Dell EMC Unity XT by REST API/unity.system.softwareVersion)=1
+              name: '[SYSTEM][CHANGE] {HOST.NAME} | Unity OE updated to {ITEM.VALUE}'
+              priority: INFO
+        - uuid: 7c24515a47ce411f9046da0acfec534c
+          name: 'System: Overall Health'
+          type: TRAP
+          key: unity.system.health
+          history: 90d
+          trends: 365d
+          valuemap:
+            name: Unity_Health_Status
+          tags:
+            - tag: component
+              value: system
+          triggers:
+            - uuid: 00c5ad18b4dc4d73b47d00846d90c601
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.system.health)>=25'
+              name: '[SYSTEM][CRITICAL] {HOST.NAME} | Overall array health: {ITEM.VALUE}'
+              priority: DISASTER
+            - uuid: f9cb4d7f35894b5cb65f43b29bc4797e
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.system.health)>=10 and last(/Dell EMC Unity XT by REST API/unity.system.health)<25'
+              name: '[SYSTEM][HIGH] {HOST.NAME} | Overall array health: {ITEM.VALUE}'
+              priority: HIGH
+            - uuid: 83f34d876546484e9d5fbb7c8c6b48ba
+              expression: last(/Dell EMC Unity XT by REST API/unity.system.health)=7
+              name: '[SYSTEM][WARNING] {HOST.NAME} | Overall array health: {ITEM.VALUE}'
+              priority: WARNING
+        - uuid: 5d6e0c23f6534f8b8928756de9100501
+          name: 'System: Current Power Consumption'
+          type: TRAP
+          key: unity.system.currentPower
+          history: 90d
+          trends: 365d
+          units: W
+          tags:
+            - tag: component
+              value: system
+            - tag: metric
+              value: power
+          triggers:
+            - uuid: d5058c9a96e14178837efd6b295a615f
+              expression: 'avg(/Dell EMC Unity XT by REST API/unity.system.currentPower,10m)>{$UNITY.POWER.WARN}'
+              name: '[POWER][WARNING] {HOST.NAME} | Array power > {$UNITY.POWER.WARN} W ({ITEM.LASTVALUE})'
+              priority: WARNING
+        - uuid: a6cb9a3f748b41acb940740e1e6726b7
+          name: 'System: Average Power Consumption'
+          type: TRAP
+          key: unity.system.avgPower
+          history: 90d
+          trends: 365d
+          units: W
+          tags:
+            - tag: component
+              value: system
+            - tag: metric
+              value: power
+        - uuid: 1d509c3d48574e78ad5a6eca8c8ee144
+          name: 'Alerts: Active Unacknowledged Total'
+          type: TRAP
+          key: unity.alerts.active.total
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: alerts
+        - uuid: 14def62e9d4346208b379115f0bc3433
+          name: 'Alerts: Active Critical Count'
+          type: TRAP
+          key: unity.alerts.active.critical
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: alerts
+          triggers:
+            - uuid: f4f1733eb1804008acff4089c91176b4
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.alerts.active.critical)>0'
+              name: '[UNISPHERE][CRITICAL] {HOST.NAME} | {ITEM.VALUE} active Critical alert(s)'
+              priority: DISASTER
+        - uuid: 8650aa45c9544aadbf66896ea388dcb8
+          name: 'Alerts: Active Error Count'
+          type: TRAP
+          key: unity.alerts.active.error
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: alerts
+          triggers:
+            - uuid: 5b2a309136504dc39c6db7535aeaad4c
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.alerts.active.error)>0'
+              name: '[UNISPHERE][HIGH] {HOST.NAME} | {ITEM.VALUE} active Error alert(s)'
+              priority: HIGH
+        - uuid: d92803f99e584c899eb0434c56bb1573
+          name: 'Alerts: Active Warning Count'
+          type: TRAP
+          key: unity.alerts.active.warning
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: alerts
+          triggers:
+            - uuid: 87e9b1e2eda442f68ad6e856f8aa849f
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.alerts.active.warning)>0'
+              name: '[UNISPHERE][WARNING] {HOST.NAME} | {ITEM.VALUE} active Warning alert(s)'
+              priority: WARNING
+        - uuid: c613f6e988894b0887b0745394930139
+          name: 'Alerts: Latest Critical/Error Message'
+          type: TRAP
+          key: unity.alerts.latest.message
+          history: 30d
+          value_type: TEXT
+          tags:
+            - tag: component
+              value: alerts
+        - uuid: 502d02b349804de492c9da37ba43bcc3
+          name: 'System Capacity: Total Size'
+          type: TRAP
+          key: unity.syscap.sizeTotal
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: capacity
+        - uuid: 612de3fd7c614b1a8b6a156265dfb7f1
+          name: 'System Capacity: Used Size'
+          type: TRAP
+          key: unity.syscap.sizeUsed
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: capacity
+        - uuid: 146a4e04e51a40f6a5f48595ac5c89f1
+          name: 'System Capacity: Free Size'
+          type: TRAP
+          key: unity.syscap.sizeFree
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: capacity
+        - uuid: a93280313aa547ff8fe80cec4448b729
+          name: 'System Capacity: Subscribed Size'
+          type: TRAP
+          key: unity.syscap.sizeSubscribed
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: capacity
+        - uuid: 9fa7b15a92fa435f8d8523ca60314911
+          name: 'System Capacity: Total Logical Size'
+          type: TRAP
+          key: unity.syscap.totalLogicalSize
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: capacity
+        - uuid: b64fb0e509b0487ea894cef19ad37413
+          name: 'System Capacity: Used Percent'
+          type: CALCULATED
+          key: unity.syscap.usedPercent
+          delay: 5m
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          params: '100*last(//unity.syscap.sizeUsed)/last(//unity.syscap.sizeTotal)'
+          tags:
+            - tag: component
+              value: capacity
+          triggers:
+            - uuid: 8ff4418557c14f0d9b774239f1715f4b
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)>={$SYSCAP.USED.CRIT}'
+              name: '[CAPACITY][CRITICAL] {HOST.NAME} | System capacity >= {$SYSCAP.USED.CRIT}% ({ITEM.LASTVALUE})'
+              priority: DISASTER
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)<({$SYSCAP.USED.CRIT}-3)'
+            - uuid: aa1b845134044171a8cd1422c1e52b5d
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)>={$SYSCAP.USED.HIGH}'
+              name: '[CAPACITY][HIGH] {HOST.NAME} | System capacity >= {$SYSCAP.USED.HIGH}% ({ITEM.LASTVALUE})'
+              priority: HIGH
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)<({$SYSCAP.USED.HIGH}-3)'
+              dependencies:
+                - name: '[CAPACITY][CRITICAL] {HOST.NAME} | System capacity >= {$SYSCAP.USED.CRIT}% ({ITEM.LASTVALUE})'
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)>={$SYSCAP.USED.CRIT}'
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)<({$SYSCAP.USED.CRIT}-3)'
+            - uuid: abb879a46ee6491b83416d304f9cdac9
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)>={$SYSCAP.USED.WARN}'
+              name: '[CAPACITY][WARNING] {HOST.NAME} | System capacity >= {$SYSCAP.USED.WARN}% ({ITEM.LASTVALUE})'
+              priority: WARNING
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)<({$SYSCAP.USED.WARN}-3)'
+              dependencies:
+                - name: '[CAPACITY][HIGH] {HOST.NAME} | System capacity >= {$SYSCAP.USED.HIGH}% ({ITEM.LASTVALUE})'
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)>={$SYSCAP.USED.HIGH}'
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.syscap.usedPercent)<({$SYSCAP.USED.HIGH}-3)'
+        - uuid: e0c9963707e840c89bb3bf7ebbb57366
+          name: 'System Efficiency: Data Reduction Ratio'
+          type: TRAP
+          key: unity.syscap.dataReductionRatio
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: 3da42d2681864c0a9afd77d65566a775
+          name: 'System Efficiency: Data Reduction Percent'
+          type: TRAP
+          key: unity.syscap.dataReductionPercent
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: '%'
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: 99bc61c2c2ab4c4fa5cac08c4dc7ba4c
+          name: 'System Efficiency: Data Reduction Space Saved'
+          type: TRAP
+          key: unity.syscap.dataReductionSizeSaved
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: b09f8e5e0ca7431fabf1f95b982debed
+          name: 'System Efficiency: Overall Efficiency Ratio'
+          type: TRAP
+          key: unity.syscap.overallEfficiencyRatio
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: 35cfb607cf4d4e0c9dd2c9d6957b785c
+          name: 'System Efficiency: Thin Savings Ratio'
+          type: TRAP
+          key: unity.syscap.thinSavingsRatio
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: 32e6049d9d4c41d5a83b317938079d08
+          name: 'System Efficiency: Snapshot Savings Ratio'
+          type: TRAP
+          key: unity.syscap.snapSavingsRatio
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          tags:
+            - tag: component
+              value: efficiency
+        - uuid: 32e28aec990e4b9bb07c4706e5d51fd0
+          name: 'FAST Cache: Health Status'
+          type: TRAP
+          key: unity.fastcache.health
+          history: 90d
+          trends: 365d
+          valuemap:
+            name: Unity_Health_Status
+          tags:
+            - tag: component
+              value: fastcache
+          triggers:
+            - uuid: 91e864bb2a3c4aacb0f7d549f6f84cc7
+              expression: 'last(/Dell EMC Unity XT by REST API/unity.fastcache.health)<>5'
+              name: '[HARDWARE][HIGH] {HOST.NAME} | FAST Cache health: {ITEM.VALUE}'
+              priority: HIGH
+        - uuid: dc7968ba1054401297b3069a2fc084c9
+          name: 'FAST Cache: Size'
+          type: TRAP
+          key: unity.fastcache.size
+          history: 90d
+          trends: 365d
+          units: B
+          tags:
+            - tag: component
+              value: fastcache
+        - uuid: f2ee059263af44308aac26d7d784849c
+          name: 'Array: Read IOPS'
+          type: TRAP
+          key: unity.array.iops.read
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: ops/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: iops
+        - uuid: 8e15e8f8f91e49babccc008b434f86c7
+          name: 'Array: Write IOPS'
+          type: TRAP
+          key: unity.array.iops.write
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: ops/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: iops
+        - uuid: fc07365dcb5b4b028ddabbf93bab9269
+          name: 'Array: Total IOPS'
+          type: TRAP
+          key: unity.array.iops.total
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: ops/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: iops
+          triggers:
+            - uuid: 8abd7c64a2d84b69a27290a3358d84e1
+              expression: 'avg(/Dell EMC Unity XT by REST API/unity.array.iops.total,10m)>{$ARRAY.IOPS.WARN}'
+              name: '[PERF][IOPS] {HOST.NAME} | Array Total IOPS > {$ARRAY.IOPS.WARN} ops/s ({ITEM.LASTVALUE})'
+              priority: WARNING
+        - uuid: 1d8cf7cc7582475ca8ad688639cf845c
+          name: 'Array: Read Throughput'
+          type: TRAP
+          key: unity.array.throughput.read
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: B/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: throughput
+        - uuid: e5b5d40987904c0abc30ca5e9a7e051f
+          name: 'Array: Write Throughput'
+          type: TRAP
+          key: unity.array.throughput.write
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: B/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: throughput
+        - uuid: a9a1a3490e46467bb2d506f57968fa1e
+          name: 'Array: Total Throughput'
+          type: TRAP
+          key: unity.array.throughput.total
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: B/s
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: throughput
+        - uuid: 09d7965375ae426995ce376ec81b7cfb
+          name: 'Array: Weighted Average Latency'
+          type: TRAP
+          key: unity.array.latency.avg
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: ms
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: latency
+          triggers:
+            - uuid: c00ad2dcc409443991d2c553da447799
+              expression: 'avg(/Dell EMC Unity XT by REST API/unity.array.latency.avg,5m)>{$LUN.LATENCY.WARN} and avg(/Dell EMC Unity XT by REST API/unity.array.iops.total,5m)>50'
+              name: '[PERF][LATENCY] {HOST.NAME} | Array weighted latency > {$LUN.LATENCY.WARN} ms ({ITEM.LASTVALUE})'
+              priority: HIGH
+        - uuid: f1e5d817929248efb2f193b5c69ea4d1
+          name: 'Array: Max LUN Latency'
+          type: TRAP
+          key: unity.array.latency.max
+          history: 90d
+          trends: 365d
+          value_type: FLOAT
+          units: ms
+          tags:
+            - tag: component
+              value: array
+            - tag: metric
+              value: latency
+        - uuid: ea3e7f8288264d4aba9b3d01b3affa07
+          name: 'Array: Total LUNs Count'
+          type: TRAP
+          key: unity.array.luns.total
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: array
+        - uuid: c2818aea3acb4e12ae0687a2d9b2fdb3
+          name: 'Array: Thin LUNs Count'
+          type: TRAP
+          key: unity.array.luns.thin
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: array
+        - uuid: 6d52a455cca34bbcb69f23c215520e14
+          name: 'Array: Thick LUNs Count'
+          type: TRAP
+          key: unity.array.luns.thick
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: array
+        - uuid: 9d37d5d12a2b4b37b957b8f61a1f95f5
+          name: 'Array: Trespassed LUNs Count'
+          type: TRAP
+          key: unity.array.luns.trespassed
+          history: 90d
+          trends: 365d
+          tags:
+            - tag: component
+              value: array
+          triggers:
+            - uuid: 8d11c8f1d9d44579a912807aaa0a707a
+              expression: 'min(/Dell EMC Unity XT by REST API/unity.array.luns.trespassed,5m)>0'
+              name: '[TRESPASS][WARNING] {HOST.NAME} | {ITEM.VALUE} LUN(s) running on non-default SP'
+              priority: WARNING
+      discovery_rules:
+        - uuid: 1e242e4773b149b08091005547f343ab
+          name: 'LUN Performance & Capacity Discovery'
+          type: TRAP
+          key: unity.lun.perf.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: a07170551910401a9ecb0f2eb62af51c
+              name: 'LUN "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.lun.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: provisioning
+                  value: '{#PROV}'
+              trigger_prototypes:
+                - uuid: 084c4c41dd3648c49e3b983f0c53f0ff
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | LUN "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 4ce3e5891f41444e9cc1fcbe718a3b29
+              name: 'LUN "{#NAME}": Provisioning Type (Thin=1/Thick=0)'
+              type: TRAP
+              key: 'unity.lun.isThin[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Provisioning_Type
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: provisioning
+                  value: '{#PROV}'
+            - uuid: ef724884feda4e1bbf430f8a18d907f3
+              name: 'LUN "{#NAME}": Trespassed Status'
+              type: TRAP
+              key: 'unity.lun.trespassed[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+              trigger_prototypes:
+                - uuid: 0e564079e4b441bbb587dbf08003f297
+                  expression: 'min(/Dell EMC Unity XT by REST API/unity.lun.trespassed[{#ID}],5m)=1'
+                  name: '[TRESPASS][WARNING] {HOST.NAME} | LUN "{#NAME}" running on non-default SP'
+                  priority: WARNING
+            - uuid: 4e5aa82198ec45299c1976fe835e0e50
+              name: 'LUN "{#NAME}": Total Size'
+              type: TRAP
+              key: 'unity.lun.sizeTotal[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: capacity
+                - tag: provisioning
+                  value: '{#PROV}'
+            - uuid: 365d30b597c54609ac9c2a4b3cca5448
+              name: 'LUN "{#NAME}": Allocated Size'
+              type: TRAP
+              key: 'unity.lun.sizeAllocated[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: capacity
+                - tag: provisioning
+                  value: '{#PROV}'
+            - uuid: 3c1438568cba4c749fc8b1d4a97e0cb7
+              name: 'LUN "{#NAME}": Allocated Percent'
+              type: CALCULATED
+              key: 'unity.lun.allocatedPercent[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              params: '100*last(//unity.lun.sizeAllocated[{#ID}])/last(//unity.lun.sizeTotal[{#ID}])'
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: capacity
+                - tag: provisioning
+                  value: '{#PROV}'
+              trigger_prototypes:
+                - uuid: cfabb359229c4115a54d87c0c3fa7c3a
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.CRIT:"{#NAME}"}'
+                  name: '[CAPACITY][CRITICAL] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: DISASTER
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.CRIT:"{#NAME}"}-3)'
+                - uuid: 8f9439cd2421457caf188b6d2b100b70
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.HIGH:"{#NAME}"}'
+                  name: '[CAPACITY][HIGH] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.HIGH:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][CRITICAL] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.CRIT:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.CRIT:"{#NAME}"}-3)'
+                - uuid: 5ae154621ebb430fa35b9b972c4b4875
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.WARN:"{#NAME}"}'
+                  name: '[CAPACITY][WARNING] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.WARN:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.WARN:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][HIGH] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.HIGH:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.HIGH:"{#NAME}"}-3)'
+                - uuid: 18c0a097b0f24cfaa5708f9211726393
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and (last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])-min(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}],1h))>{$LUN.ALLOC.SPIKE:"{#NAME}"}'
+                  name: '[CAPACITY][SPIKE] {HOST.NAME} | Thin LUN "{#NAME}" jumped > {$LUN.ALLOC.SPIKE:"{#NAME}"}% in 1h'
+                  priority: WARNING
+                - uuid: c40f8c3be9504b5cab5b568f0d897463
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and timeleft(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}],7d,100)<{$LUN.PREDICT.DAYS:"{#NAME}"} and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>70'
+                  name: '[CAPACITY][PREDICT] {HOST.NAME} | Thin LUN "{#NAME}" full in < {$LUN.PREDICT.DAYS:"{#NAME}"}'
+                  priority: AVERAGE
+                  dependencies:
+                    - name: '[CAPACITY][CRITICAL] {HOST.NAME} | Thin LUN "{#NAME}" utilization >= {$LUN.ALLOC.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.isThin[{#ID}])=1 and last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])>={$LUN.ALLOC.CRIT:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.allocatedPercent[{#ID}])<({$LUN.ALLOC.CRIT:"{#NAME}"}-3)'
+            - uuid: efe20c1d689f4225b2e2e729b092b99b
+              name: 'LUN "{#NAME}": Snapshot Allocated Size'
+              type: TRAP
+              key: 'unity.lun.snapAllocated[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: snapshot
+                - tag: provisioning
+                  value: '{#PROV}'
+            - uuid: aa89a7d7f51a4ee89b7612e20b4e7e1c
+              name: 'LUN "{#NAME}": Snapshot Size Percent of LUN'
+              type: CALCULATED
+              key: 'unity.lun.snapPercent[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              params: '100*last(//unity.lun.snapAllocated[{#ID}])/last(//unity.lun.sizeTotal[{#ID}])'
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: snapshot
+                - tag: provisioning
+                  value: '{#PROV}'
+              trigger_prototypes:
+                - uuid: d7cf83b9efe74e11aedfb61f64f91f1b
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.snapPercent[{#ID}])>={$LUN.SNAP.WARN.PCT:"{#NAME}"}'
+                  name: '[SNAPSHOT][WARNING] {HOST.NAME} | LUN "{#NAME}" snapshot overhead >= {$LUN.SNAP.WARN.PCT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.snapPercent[{#ID}])<({$LUN.SNAP.WARN.PCT:"{#NAME}"}-3)'
+            - uuid: b6346be73e694842b37eb903a47f468b
+              name: 'LUN "{#NAME}": Snapshot Count'
+              type: TRAP
+              key: 'unity.lun.snapCount[{#ID}]'
+              history: 90d
+              trends: 365d
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: pool
+                  value: '{#POOL}'
+                - tag: metric
+                  value: snapshot
+                - tag: provisioning
+                  value: '{#PROV}'
+              trigger_prototypes:
+                - uuid: 64544abbce0e4202ab0359f1989b8ae3
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lun.snapCount[{#ID}])>={$LUN.SNAP.COUNT.MAX:"{#NAME}"}'
+                  name: '[SNAPSHOT][WARNING] {HOST.NAME} | LUN "{#NAME}" snapshot count >= {$LUN.SNAP.COUNT.MAX:"{#NAME}"} ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 04028cd3e70743bf9d95f42ea73d8042
+              name: 'LUN "{#NAME}": Read IOPS'
+              type: TRAP
+              key: 'unity.lun.readsRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ops/s
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: iops
+            - uuid: acf55cbe55c84dd7b884fe818702c514
+              name: 'LUN "{#NAME}": Write IOPS'
+              type: TRAP
+              key: 'unity.lun.writesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ops/s
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: iops
+            - uuid: a13f9abc1db6497aa01553d2493e5ca0
+              name: 'LUN "{#NAME}": Total IOPS'
+              type: TRAP
+              key: 'unity.lun.totalCallsRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ops/s
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: iops
+              trigger_prototypes:
+                - uuid: eaaee7a2567c4928a36d8fb05817d929
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],10m)>{$LUN.IOPS.MAX:"{#NAME}"}'
+                  name: '[PERF][IOPS] {HOST.NAME} | LUN "{#NAME}" sustained IOPS > {$LUN.IOPS.MAX:"{#NAME}"} ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                - uuid: 1494f921ce7b4717b75c331b05d94df0
+                  expression: 'baselinedev(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],1h:now/h,"d",7)>3 and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],15m)>200'
+                  name: '[PERF][ANOMALY] {HOST.NAME} | LUN "{#NAME}" abnormal IOPS spike vs 7d baseline'
+                  priority: INFO
+                - uuid: ee39f33ead4b42979809bcf487e5a7ba
+                  expression: 'max(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],10m)=0 and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],1h:now-10m)>50'
+                  name: '[PERF][OUTAGE] {HOST.NAME} | LUN "{#NAME}" I/O dropped to 0 (possible hang)'
+                  priority: HIGH
+                  status: DISABLED
+                - uuid: 03c71aee3d4e4c69a51397d0f9d001dc
+                  expression: 'nodata(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],15m)=1'
+                  name: '[COLLECTOR] {HOST.NAME} | LUN "{#NAME}" performance metrics missing for 15m'
+                  priority: AVERAGE
+            - uuid: 8d6d686ea0ce459db2aa15107b2042a5
+              name: 'LUN "{#NAME}": Read Throughput'
+              type: TRAP
+              key: 'unity.lun.readBytesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: throughput
+            - uuid: 4a09a6b884a74390b2bc22d5d071231a
+              name: 'LUN "{#NAME}": Write Throughput'
+              type: TRAP
+              key: 'unity.lun.writeBytesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: throughput
+            - uuid: 79c59df2f27846948e0877d4a10522da
+              name: 'LUN "{#NAME}": Total Throughput'
+              type: CALCULATED
+              key: 'unity.lun.totalBytesRate[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              params: 'last(//unity.lun.readBytesRate[{#ID}])+last(//unity.lun.writeBytesRate[{#ID}])'
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: throughput
+              trigger_prototypes:
+                - uuid: d6fed09196c44dbd9382fd4fd22ea648
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.totalBytesRate[{#ID}],5m)>{$LUN.THROUGHPUT.MAX:"{#NAME}"}'
+                  name: '[PERF][THROUGHPUT] {HOST.NAME} | LUN "{#NAME}" throughput > {$LUN.THROUGHPUT.MAX:"{#NAME}"} B/s ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 14c8935c1e5f4ce38caafc6c78951751
+              name: 'LUN "{#NAME}": Latency (ms)'
+              type: TRAP
+              key: 'unity.lun.responseTime[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ms
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: latency
+              trigger_prototypes:
+                - uuid: 9bfa58c48538486b9da6fa9d73dc779d
+                  expression: 'min(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)>{$LUN.LATENCY.CRIT:"{#NAME}"} and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],5m)>{$LUN.MIN.IOPS.FOR.LATENCY:"{#NAME}"}'
+                  name: '[PERF][LATENCY][HIGH] {HOST.NAME} | LUN "{#NAME}" latency > {$LUN.LATENCY.CRIT:"{#NAME}"} ms ({ITEM.LASTVALUE})'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)<({$LUN.LATENCY.CRIT:"{#NAME}"}*0.8)'
+                - uuid: 7889925e70a64b0cb8a3320cd066f504
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)>{$LUN.LATENCY.WARN:"{#NAME}"} and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],5m)>{$LUN.MIN.IOPS.FOR.LATENCY:"{#NAME}"}'
+                  name: '[PERF][LATENCY][WARNING] {HOST.NAME} | LUN "{#NAME}" latency > {$LUN.LATENCY.WARN:"{#NAME}"} ms ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)<({$LUN.LATENCY.WARN:"{#NAME}"}*0.8)'
+                  dependencies:
+                    - name: '[PERF][LATENCY][HIGH] {HOST.NAME} | LUN "{#NAME}" latency > {$LUN.LATENCY.CRIT:"{#NAME}"} ms ({ITEM.LASTVALUE})'
+                      expression: 'min(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)>{$LUN.LATENCY.CRIT:"{#NAME}"} and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],5m)>{$LUN.MIN.IOPS.FOR.LATENCY:"{#NAME}"}'
+                      recovery_expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)<({$LUN.LATENCY.CRIT:"{#NAME}"}*0.8)'
+                - uuid: e926f32742434521bd887e5b7b1d664c
+                  expression: 'percentile(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],15m,95)>{$LUN.LATENCY.CRIT:"{#NAME}"} and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],15m)>{$LUN.MIN.IOPS.FOR.LATENCY:"{#NAME}"}'
+                  name: '[PERF][LATENCY][P95] {HOST.NAME} | LUN "{#NAME}" P95 latency > {$LUN.LATENCY.CRIT:"{#NAME}"} ms ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  dependencies:
+                    - name: '[PERF][LATENCY][HIGH] {HOST.NAME} | LUN "{#NAME}" latency > {$LUN.LATENCY.CRIT:"{#NAME}"} ms ({ITEM.LASTVALUE})'
+                      expression: 'min(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)>{$LUN.LATENCY.CRIT:"{#NAME}"} and avg(/Dell EMC Unity XT by REST API/unity.lun.totalCallsRate[{#ID}],5m)>{$LUN.MIN.IOPS.FOR.LATENCY:"{#NAME}"}'
+                      recovery_expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.responseTime[{#ID}],5m)<({$LUN.LATENCY.CRIT:"{#NAME}"}*0.8)'
+            - uuid: dfc389d579b34b55b578e39fbee071e4
+              name: 'LUN "{#NAME}": Queue Length'
+              type: TRAP
+              key: 'unity.lun.queueLength[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: queue
+              trigger_prototypes:
+                - uuid: 1e9fa7df72614cf9bce6d6e82d344985
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.lun.queueLength[{#ID}],5m)>{$LUN.QUEUE.WARN:"{#NAME}"}'
+                  name: '[PERF][QUEUE] {HOST.NAME} | LUN "{#NAME}" queue length > {$LUN.QUEUE.WARN:"{#NAME}"} ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 4afe7bbd6f504000acfdaacc9e63377f
+              name: 'LUN "{#NAME}": Average Read Block Size'
+              type: TRAP
+              key: 'unity.lun.avgReadSize[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: blocksize
+            - uuid: b036b99265d24a6583e003234159104c
+              name: 'LUN "{#NAME}": Average Write Block Size'
+              type: TRAP
+              key: 'unity.lun.avgWriteSize[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: lun
+                - tag: lun
+                  value: '{#NAME}'
+                - tag: metric
+                  value: blocksize
+          graph_prototypes:
+            - uuid: 70f02637666c4c3e9c1d1342db4e76c7
+              name: 'LUN "{#NAME}": IOPS (Read/Write/Total)'
+              ymin_type_1: FIXED
+              graph_items:
+                - sortorder: '0'
+                  drawtype: FILLED_REGION
+                  color: 199C0D
+                  item:
+                    host: Dell EMC Unity XT by REST API
+                    key: 'unity.lun.readsRate[{#ID}]'
+                - sortorder: '1'
+                  drawtype: FILLED_REGION
+                  color: 2774A4
+                  item:
+                    host: Dell EMC Unity XT by REST API
+                    key: 'unity.lun.writesRate[{#ID}]'
+                - sortorder: '2'
+                  drawtype: BOLD_LINE
+                  color: F63100
+                  item:
+                    host: Dell EMC Unity XT by REST API
+                    key: 'unity.lun.totalCallsRate[{#ID}]'
+            - uuid: 5bc26eef0b5e4e93b85216894349461e
+              name: 'LUN "{#NAME}": Latency (ms) & Queue Length'
+              ymin_type_1: FIXED
+              graph_items:
+                - sortorder: '0'
+                  drawtype: BOLD_LINE
+                  color: F63100
+                  item:
+                    host: Dell EMC Unity XT by REST API
+                    key: 'unity.lun.responseTime[{#ID}]'
+                - sortorder: '1'
+                  color: F7941D
+                  yaxisside: RIGHT
+                  item:
+                    host: Dell EMC Unity XT by REST API
+                    key: 'unity.lun.queueLength[{#ID}]'
+        - uuid: 69e523c46e0447eebdfbba6fac6f40fc
+          name: 'Pool Capacity, Efficiency & Snapshot Discovery'
+          type: TRAP
+          key: unity.pool.perf.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: acf3f4e7ef0d43d1be494d6779795359
+              name: 'Pool "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.pool.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 5190d2b326294b91badf1fa0fee96d57
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Pool "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 3964b187d91f480886806c6dc3113cfb
+              name: 'Pool "{#NAME}": Total Size'
+              type: TRAP
+              key: 'unity.pool.sizeTotal[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: 0602df41f58745b5a15da6ba13ca6769
+              name: 'Pool "{#NAME}": Used Size'
+              type: TRAP
+              key: 'unity.pool.sizeUsed[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: 938a5b1ca82f46bca73c5b02142cc2d8
+              name: 'Pool "{#NAME}": Free Size'
+              type: TRAP
+              key: 'unity.pool.sizeFree[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: a3dc8703973d4913944e7081830442a8
+              name: 'Pool "{#NAME}": Subscribed Size'
+              type: TRAP
+              key: 'unity.pool.sizeSubscribed[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: fc374dcdad134d42a039baf64553d5e0
+              name: 'Pool "{#NAME}": Snapshots Used Size'
+              type: TRAP
+              key: 'unity.pool.snapSizeUsed[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: 9d7c906326e847fb8a16b5201d393222
+              name: 'Pool "{#NAME}": Data Reduction Ratio'
+              type: TRAP
+              key: 'unity.pool.drRatio[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: 7bb7d6defc6546b18e59be1a50fc0b6f
+              name: 'Pool "{#NAME}": Data Reduction Percent'
+              type: TRAP
+              key: 'unity.pool.drPercent[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: c7da3ad09f7b4385bb16632413790791
+              name: 'Pool "{#NAME}": Data Reduction Space Saved'
+              type: TRAP
+              key: 'unity.pool.drSaved[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+            - uuid: 89b21145f7494df691083a5151037a28
+              name: 'Pool "{#NAME}": Used Percent'
+              type: CALCULATED
+              key: 'unity.pool.usedPercent[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              params: '100*last(//unity.pool.sizeUsed[{#ID}])/last(//unity.pool.sizeTotal[{#ID}])'
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 31f7301cdf0348eb8adef908764a420e
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.CRIT:"{#NAME}"}'
+                  name: '[CAPACITY][CRITICAL] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: DISASTER
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.CRIT:"{#NAME}"}-3)'
+                - uuid: 570a431636d04a76b546114aefa94f54
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.HIGH:"{#NAME}"}'
+                  name: '[CAPACITY][HIGH] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.HIGH:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][CRITICAL] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.CRIT:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.CRIT:"{#NAME}"}-3)'
+                - uuid: 4a84c9369ddb4c9dab02baf2aafde3bb
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.WARN:"{#NAME}"}'
+                  name: '[CAPACITY][WARNING] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.WARN:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.WARN:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][HIGH] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.HIGH:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.HIGH:"{#NAME}"}-3)'
+                - uuid: ba6e29d8f4eb4a95a245172d9287d6be
+                  expression: 'timeleft(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}],7d,100)<{$POOL.PREDICT.DAYS:"{#NAME}"} and last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>70'
+                  name: '[CAPACITY][PREDICT] {HOST.NAME} | Pool "{#NAME}" full in < {$POOL.PREDICT.DAYS:"{#NAME}"}'
+                  priority: AVERAGE
+                  dependencies:
+                    - name: '[CAPACITY][CRITICAL] {HOST.NAME} | Pool "{#NAME}" utilization >= {$POOL.USED.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])>={$POOL.USED.CRIT:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])<({$POOL.USED.CRIT:"{#NAME}"}-3)'
+                - uuid: a19b8de9c84d42b8aef8346edffa7c12
+                  expression: '(last(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}])-min(/Dell EMC Unity XT by REST API/unity.pool.usedPercent[{#ID}],1h))>{$POOL.SPIKE.PCT:"{#NAME}"}'
+                  name: '[CAPACITY][SPIKE] {HOST.NAME} | Pool "{#NAME}" jumped > {$POOL.SPIKE.PCT:"{#NAME}"}% in 1h'
+                  priority: AVERAGE
+            - uuid: 503b1c39a7024c0d81092910446decd0
+              name: 'Pool "{#NAME}": Subscribed Percent'
+              type: CALCULATED
+              key: 'unity.pool.subscribedPercent[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              params: '100*last(//unity.pool.sizeSubscribed[{#ID}])/last(//unity.pool.sizeTotal[{#ID}])'
+              tags:
+                - tag: component
+                  value: pool
+                - tag: pool
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: b49dffd1b0e24db382f6b12579ab373d
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.subscribedPercent[{#ID}])>{$POOL.SUBSCRIBED.WARN:"{#NAME}"}'
+                  name: '[CAPACITY][OVERSUB] {HOST.NAME} | Pool "{#NAME}" over-subscription > {$POOL.SUBSCRIBED.WARN:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.pool.subscribedPercent[{#ID}])<({$POOL.SUBSCRIBED.WARN:"{#NAME}"}-5)'
+        - uuid: b8cf12994ba54e149c4072189445b9c9
+          name: 'Storage Processor Hardware & Performance Discovery'
+          type: TRAP
+          key: unity.sp.perf.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 54578efd887e4bacabbc0e12dcf783ea
+              name: 'SP "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.sp.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: d745e2fe41d948c283b7a1b0ee5035f8
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.sp.health[{#ID}])<>5'
+                  name: '[HARDWARE][CRITICAL] {HOST.NAME} | SP "{#NAME}" health: {ITEM.VALUE}'
+                  priority: DISASTER
+            - uuid: fe7448f384074f3787f80815535a6841
+              name: 'SP "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.sp.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 20c738c4e4c643cf962435bd00ca7a6e
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.sp.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | SP "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: 46114c80dbd04768b324b489ee5ae3f3
+              name: 'SP "{#NAME}": BIOS Firmware'
+              type: TRAP
+              key: 'unity.sp.bios[{#ID}]'
+              history: 30d
+              value_type: TEXT
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 13464ab082fe482faa29f13e5ae7d1a2
+                  expression: 'change(/Dell EMC Unity XT by REST API/unity.sp.bios[{#ID}])=1'
+                  name: '[SYSTEM][CHANGE] {HOST.NAME} | SP "{#NAME}" BIOS firmware changed'
+                  priority: INFO
+            - uuid: 78ceb7e4c34746b9963880af83033e1e
+              name: 'SP "{#NAME}": Serial Number'
+              type: TRAP
+              key: 'unity.sp.serial[{#ID}]'
+              history: 30d
+              value_type: TEXT
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 477bc71061c442068d6cd867b74c8890
+                  expression: 'change(/Dell EMC Unity XT by REST API/unity.sp.serial[{#ID}])=1'
+                  name: '[SYSTEM][CHANGE] {HOST.NAME} | SP "{#NAME}" Serial Number changed'
+                  priority: INFO
+            - uuid: c2805632f57f47d39599f4e056bf77bd
+              name: 'SP "{#NAME}": CPU Utilization'
+              type: TRAP
+              key: 'unity.sp.cpuUtilization[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 6d478cbdbf8742b8a8a1489aa1e4cec1
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.sp.cpuUtilization[{#ID}],10m)>{$SP.CPU.WARN:"{#NAME}"}'
+                  name: '[PERF][SP] {HOST.NAME} | SP "{#NAME}" CPU > {$SP.CPU.WARN:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: HIGH
+            - uuid: d96ca06fb3fb48e7ab458a70cf132e5b
+              name: 'SP "{#NAME}": Write Cache Dirty Bytes'
+              type: TRAP
+              key: 'unity.sp.dirtyBytes[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+              trigger_prototypes:
+                - uuid: 51879527793641e4853a3af5a1e39b5c
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.sp.dirtyBytes[{#ID}],5m)>{$SP.DIRTY.CACHE.WARN}'
+                  name: '[PERF][CACHE] {HOST.NAME} | SP "{#NAME}" dirty write cache > {$SP.DIRTY.CACHE.WARN} B ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 16c325fe09f0495c8744c74fb14d6824
+              name: 'SP "{#NAME}": Cache Read Hit Ratio'
+              type: TRAP
+              key: 'unity.sp.readHitRatio[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+            - uuid: 72c4fc8a499d43c5938b4c6ab18aba5c
+              name: 'SP "{#NAME}": Cache Write Hit Ratio'
+              type: TRAP
+              key: 'unity.sp.writeHitRatio[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              tags:
+                - tag: component
+                  value: sp
+                - tag: sp
+                  value: '{#NAME}'
+        - uuid: cec0a1e851014ce1820539f14cbef60c
+          name: 'FC Front-End Port Health & Performance Discovery'
+          type: TRAP
+          key: unity.fcport.perf.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 966bd10104144b33b7ca7750ffe015cc
+              name: 'FC Port "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.fcport.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+              trigger_prototypes:
+                - uuid: 56ffd38b25d147df80d30a41d95af2f8
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.fcport.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | FC Port "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 29d482c4d16e48c4b5b7628cc4dd80a1
+              name: 'FC Port "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.fcport.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: fcport
+              trigger_prototypes:
+                - uuid: aa38e93877be49559bc820581b4336b8
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.fcport.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | FC Port "{#NAME}" SFP needs replacement'
+                  priority: HIGH
+            - uuid: f1bd3ba330fb46d9aa56296e15fd58f3
+              name: 'FC Port "{#NAME}": Link Status'
+              type: TRAP
+              key: 'unity.fcport.linkUp[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Link_Status
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+              trigger_prototypes:
+                - uuid: a5d2ad963f7847f4bfb1acc7ba51400f
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.fcport.linkUp[{#ID}])=0 and last(/Dell EMC Unity XT by REST API/unity.fcport.linkUp[{#ID}],#2)=1'
+                  name: '[LINK][HIGH] {HOST.NAME} | Active FC Port "{#NAME}" LINK DOWN'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.fcport.linkUp[{#ID}])=1'
+                  description: Alerts only when an active UP port drops to DOWN; unused ports never trigger false alarms.
+            - uuid: b67c1a5de71e4f38876c3c462e98346a
+              name: 'FC Port "{#NAME}": Read IOPS'
+              type: TRAP
+              key: 'unity.fcport.readsRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ops/s
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+            - uuid: 2a0295c24a9949a4a098d6e947f874a0
+              name: 'FC Port "{#NAME}": Write IOPS'
+              type: TRAP
+              key: 'unity.fcport.writesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ops/s
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+            - uuid: c49554b7ca0547b0b2c53a6430e2e75c
+              name: 'FC Port "{#NAME}": Read Throughput'
+              type: TRAP
+              key: 'unity.fcport.readBytesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+            - uuid: 34bf5745d012468d90a283745f9dcd55
+              name: 'FC Port "{#NAME}": Write Throughput'
+              type: TRAP
+              key: 'unity.fcport.writeBytesRate[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+            - uuid: 09d8acdd3eba4ef88777d9dee22b22b5
+              name: 'FC Port "{#NAME}": Total Throughput'
+              type: CALCULATED
+              key: 'unity.fcport.totalBytesRate[{#ID}]'
+              delay: 1m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: B/s
+              params: 'last(//unity.fcport.readBytesRate[{#ID}])+last(//unity.fcport.writeBytesRate[{#ID}])'
+              tags:
+                - tag: component
+                  value: fcport
+                - tag: sp
+                  value: '{#SP}'
+              trigger_prototypes:
+                - uuid: ee85a4abee4f4ff2857d7d9baf089bdc
+                  expression: 'avg(/Dell EMC Unity XT by REST API/unity.fcport.totalBytesRate[{#ID}],5m)>{$FCPORT.THROUGHPUT.WARN}'
+                  name: '[PERF][THROUGHPUT] {HOST.NAME} | FC Port "{#NAME}" throughput > {$FCPORT.THROUGHPUT.WARN} B/s ({ITEM.LASTVALUE})'
+                  priority: WARNING
+        - uuid: f4292a3201d14c0cb3b05330ffb3ba8f
+          name: Ethernet Port Discovery
+          type: TRAP
+          key: unity.ethport.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 55753de1336b4b7ba162ceb7990ce13d
+              name: 'Ethernet Port "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.ethport.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: ethport
+              trigger_prototypes:
+                - uuid: 9a8b5e58685245188f9d021fcaac2977
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.ethport.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Ethernet Port "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 22a855bff68e4de3ad427d8ba0e764cc
+              name: 'Ethernet Port "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.ethport.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: ethport
+              trigger_prototypes:
+                - uuid: b45a343482de42a498107c8e074ed6d2
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.ethport.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Ethernet Port "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: 248e664d26204a72891905695afc46fd
+              name: 'Ethernet Port "{#NAME}": Link Status'
+              type: TRAP
+              key: 'unity.ethport.linkUp[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Link_Status
+              tags:
+                - tag: component
+                  value: ethport
+              trigger_prototypes:
+                - uuid: 6bb6e9ce0c734a9e85dd26e30775d747
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.ethport.linkUp[{#ID}])=0 and last(/Dell EMC Unity XT by REST API/unity.ethport.linkUp[{#ID}],#2)=1'
+                  name: '[LINK][HIGH] {HOST.NAME} | Active Ethernet Port "{#NAME}" LINK DOWN'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.ethport.linkUp[{#ID}])=1'
+        - uuid: 13120c9e83294510a5e7dd148db43f7a
+          name: SAS Port Discovery
+          type: TRAP
+          key: unity.sasport.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: d013059a903c48dc984f9e4890af66f4
+              name: 'SAS Port "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.sasport.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: sasport
+              trigger_prototypes:
+                - uuid: 2c6204d83c484db58f80d5df5b10a607
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.sasport.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | SAS Port "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: c511580f2b6d4f5c9933cbcec01fbc1b
+              name: 'SAS Port "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.sasport.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: sasport
+              trigger_prototypes:
+                - uuid: 52a00aa6ad2d4d3baee5d812d03cffe6
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.sasport.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | SAS Port "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: b88dba15abd645b0a9cff939a2143723
+              name: 'SAS Port "{#NAME}": Link Status'
+              type: TRAP
+              key: 'unity.sasport.linkUp[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Link_Status
+              tags:
+                - tag: component
+                  value: sasport
+              trigger_prototypes:
+                - uuid: c88bc5e48892429dbcdfc3c2150cf128
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.sasport.linkUp[{#ID}])=0 and last(/Dell EMC Unity XT by REST API/unity.sasport.linkUp[{#ID}],#2)=1'
+                  name: '[LINK][HIGH] {HOST.NAME} | Active SAS Port "{#NAME}" LINK DOWN'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.sasport.linkUp[{#ID}])=1'
+        - uuid: 5352b2704ac14cc8aa7a99f1dcbbcae4
+          name: 'Physical Disk Health, Wear & Latency Discovery'
+          type: TRAP
+          key: unity.disk.perf.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 62c4536bfb4547d481e4729a2198bcbc
+              name: 'Disk "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.disk.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: b9f48da71ef243c29d00a92eedd38574
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.disk.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Disk "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 359c950ad86141078bf5000020c2bddf
+              name: 'Disk "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.disk.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: 6eed55ef817e48d8890d082894dde13c
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.disk.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Disk "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: e5d1ca6ce46943ad94f022f689505c35
+              name: 'Disk "{#NAME}": Estimated SSD EOL (Days Remaining)'
+              type: TRAP
+              key: 'unity.disk.eolDays[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: d
+              description: Days remaining until SSD write-endurance End-of-Life. 99999 means healthy/N/A.
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: 1a0c61142f8e433eaa7402d71a5945bb
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.disk.eolDays[{#ID}])<{$DISK.EOL.CRIT.DAYS}'
+                  name: '[SSD-WEAR][HIGH] {HOST.NAME} | SSD "{#NAME}" EOL < {$DISK.EOL.CRIT.DAYS}d ({ITEM.LASTVALUE})'
+                  priority: HIGH
+                - uuid: 1ce12f528f7943e3bcca366c7185eaba
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.disk.eolDays[{#ID}])<{$DISK.EOL.WARN.DAYS} and last(/Dell EMC Unity XT by REST API/unity.disk.eolDays[{#ID}])>={$DISK.EOL.CRIT.DAYS}'
+                  name: '[SSD-WEAR][WARNING] {HOST.NAME} | SSD "{#NAME}" EOL < {$DISK.EOL.WARN.DAYS}d ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 0f4c910bc9524ef282e2194c37ca77db
+              name: 'Disk "{#NAME}": Serial Number'
+              type: TRAP
+              key: 'unity.disk.serial[{#ID}]'
+              history: 30d
+              value_type: TEXT
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: 6f0a140648dd40eeaf3269deaa0c1f89
+                  expression: 'change(/Dell EMC Unity XT by REST API/unity.disk.serial[{#ID}])=1'
+                  name: '[SYSTEM][CHANGE] {HOST.NAME} | Disk "{#NAME}" replaced (Serial changed)'
+                  priority: INFO
+            - uuid: 29a63a977d6741f88473c6a79ede1253
+              name: 'Disk "{#NAME}": Latency (ms)'
+              type: TRAP
+              key: 'unity.disk.responseTime[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: ms
+              tags:
+                - tag: component
+                  value: disk
+              trigger_prototypes:
+                - uuid: 52b4bcfd5e2e4890ab9f85f335221eb4
+                  expression: 'percentile(/Dell EMC Unity XT by REST API/unity.disk.responseTime[{#ID}],15m,80)>{$DISK.LATENCY.WARN}'
+                  name: '[PERF][DISK] {HOST.NAME} | Disk "{#NAME}" sustained P80 latency > {$DISK.LATENCY.WARN} ms ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'percentile(/Dell EMC Unity XT by REST API/unity.disk.responseTime[{#ID}],15m,80)<({$DISK.LATENCY.WARN}*0.8)'
+                  description: Alerts only when physical disk latency stays above threshold for at least 20% of the last 15 minutes (ignores single NL-SAS flush spikes).
+        - uuid: 63b5f62008cc494185d68cf979f6ca58
+          name: DPE Enclosure Discovery
+          type: TRAP
+          key: unity.dpe.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 2d920f09593542eaa0187ee0aaa8474e
+              name: 'DPE Enclosure "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.dpe.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: dpe
+              trigger_prototypes:
+                - uuid: e83d7163aee84f6fbd1651a407440d8c
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dpe.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | DPE "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 1bd1ab1e112046db8aff36e0af587b15
+              name: 'DPE Enclosure "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.dpe.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: dpe
+              trigger_prototypes:
+                - uuid: 454ec4c5b6e94c049f66e4590062963b
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dpe.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | DPE "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: b225ba22209f465ab3e486eafe7c8b36
+              name: 'DPE Enclosure "{#NAME}": Temperature'
+              type: TRAP
+              key: 'unity.dpe.temperature[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: °C
+              tags:
+                - tag: component
+                  value: dpe
+                - tag: metric
+                  value: temperature
+              trigger_prototypes:
+                - uuid: f29f1bff8a004c6983772782e716f6ba
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dpe.temperature[{#ID}])>{$ENC.TEMP.CRIT}'
+                  name: '[THERMAL][CRITICAL] {HOST.NAME} | DPE "{#NAME}" temp > {$ENC.TEMP.CRIT} °C ({ITEM.LASTVALUE})'
+                  priority: DISASTER
+                - uuid: fd224c46996341d297f929d69403e40d
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dpe.temperature[{#ID}])>{$ENC.TEMP.WARN} and last(/Dell EMC Unity XT by REST API/unity.dpe.temperature[{#ID}])<={$ENC.TEMP.CRIT}'
+                  name: '[THERMAL][WARNING] {HOST.NAME} | DPE "{#NAME}" temp > {$ENC.TEMP.WARN} °C ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: 7e061a88760a4154b6b53caabbd146eb
+              name: 'DPE Enclosure "{#NAME}": Current Power'
+              type: TRAP
+              key: 'unity.dpe.currentPower[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: W
+              tags:
+                - tag: component
+                  value: dpe
+                - tag: metric
+                  value: power
+        - uuid: 3840d60e8b3e4ac280c6a7a9b8de47f0
+          name: DAE Enclosure Discovery
+          type: TRAP
+          key: unity.dae.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 88be2660a7c84cf1a812b2681f6db49d
+              name: 'DAE Enclosure "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.dae.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: dae
+              trigger_prototypes:
+                - uuid: 03a38731f0564fe2a5a3ead15cafd1b5
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dae.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | DAE "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: c4007b3facfc44c4b53c4eed0af1b9db
+              name: 'DAE Enclosure "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.dae.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: dae
+              trigger_prototypes:
+                - uuid: 835435c773f8474789d188e600f2523f
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dae.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | DAE "{#NAME}" needs replacement'
+                  priority: HIGH
+            - uuid: d83c3bf2c1bf4e3699870db453188949
+              name: 'DAE Enclosure "{#NAME}": Temperature'
+              type: TRAP
+              key: 'unity.dae.temperature[{#ID}]'
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: °C
+              tags:
+                - tag: component
+                  value: dae
+                - tag: metric
+                  value: temperature
+              trigger_prototypes:
+                - uuid: e127524452c144fbae8d1ec75d3c2a65
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dae.temperature[{#ID}])>{$ENC.TEMP.CRIT}'
+                  name: '[THERMAL][CRITICAL] {HOST.NAME} | DAE "{#NAME}" temp > {$ENC.TEMP.CRIT} °C ({ITEM.LASTVALUE})'
+                  priority: DISASTER
+                - uuid: 0d2d8071a42740788f88386e30b6c076
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.dae.temperature[{#ID}])>{$ENC.TEMP.WARN} and last(/Dell EMC Unity XT by REST API/unity.dae.temperature[{#ID}])<={$ENC.TEMP.CRIT}'
+                  name: '[THERMAL][WARNING] {HOST.NAME} | DAE "{#NAME}" temp > {$ENC.TEMP.WARN} °C ({ITEM.LASTVALUE})'
+                  priority: WARNING
+            - uuid: e1b61e99a6414c878aec962246d39cc2
+              name: 'DAE Enclosure "{#NAME}": Current Power'
+              type: TRAP
+              key: 'unity.dae.currentPower[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: W
+              tags:
+                - tag: component
+                  value: dae
+                - tag: metric
+                  value: power
+        - uuid: cea284449dd643d196ea332b412a05ee
+          name: Power Supply (PSU) Discovery
+          type: TRAP
+          key: unity.psu.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 8c036b7e49014a5496693997dd029f6c
+              name: 'Power Supply (PSU) "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.psu.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: psu
+              trigger_prototypes:
+                - uuid: 56a730cb46114bd2be5a7fb7000093cf
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.psu.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | PSU "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 8f9af5384d974d799884d5dca46c01ef
+              name: 'Power Supply (PSU) "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.psu.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: psu
+              trigger_prototypes:
+                - uuid: fa66b64adf574eaba928c94c753ae6e6
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.psu.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | PSU "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: 3b52bc52e6a7483eab4efbec07c423f0
+          name: Cooling Fan Discovery
+          type: TRAP
+          key: unity.fan.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: ad52999ea9ca45869cbb287d04641503
+              name: 'Cooling Fan "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.fan.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: fan
+              trigger_prototypes:
+                - uuid: c26ce79c101a4a07ba114ad17802368d
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.fan.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Fan "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 25f380ff5d6f4a06bde15b6912cca80e
+              name: 'Cooling Fan "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.fan.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: fan
+              trigger_prototypes:
+                - uuid: 5b580509d10d49e3a9403d931a3e2da8
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.fan.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Fan "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: 39beb77c417f40ac93a099d46d99f24c
+          name: Battery Backup (BBU) Discovery
+          type: TRAP
+          key: unity.bbu.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: e1fe8cb2191041b7831e3bc46dd3801f
+              name: 'Battery Backup (BBU) "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.bbu.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: bbu
+              trigger_prototypes:
+                - uuid: df2f4b27fc7f4665b26d6333123cdd34
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.bbu.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | BBU "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 53a8363c552a49bcba3a196ec5bb970d
+              name: 'Battery Backup (BBU) "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.bbu.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: bbu
+              trigger_prototypes:
+                - uuid: daebb9adb22b434082521a28d7b8545f
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.bbu.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | BBU "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: c0d8d8048a08447c85a7967da91d45f5
+          name: Memory Module Discovery
+          type: TRAP
+          key: unity.mem.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 475bbd41d5c54dc780a42fd26a0e4e27
+              name: 'Memory Module "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.mem.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: mem
+              trigger_prototypes:
+                - uuid: ff7676bc853d4f01b1d4eaa37798ece1
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.mem.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Memory "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 17758bcf77d7421eb95d5d78f358906c
+              name: 'Memory Module "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.mem.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: mem
+              trigger_prototypes:
+                - uuid: 13f1deebd107431f9ccf128f0fc4593f
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.mem.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | Memory "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: ae604464b5814ec687b256fe5b3e6477
+          name: I/O Module Discovery
+          type: TRAP
+          key: unity.iomodule.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: cde59ec0bd4d4aaa9f897f1fe88b0e98
+              name: 'I/O Module "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.iomodule.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: iomodule
+              trigger_prototypes:
+                - uuid: 1dd17092a53341e495c5a3540e665df3
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.iomodule.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | I/O Module "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 90977cc329e54693b2484e10908917ad
+              name: 'I/O Module "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.iomodule.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: iomodule
+              trigger_prototypes:
+                - uuid: ee6d9ba96b084e18849a21b6dba8cc14
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.iomodule.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | I/O Module "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: 9b0191603576447790fb250fde68d2ad
+          name: Link Control Card (LCC) Discovery
+          type: TRAP
+          key: unity.lcc.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 0856c8483c2e418daec3f382911eecc7
+              name: 'Link Control Card (LCC) "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.lcc.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: lcc
+              trigger_prototypes:
+                - uuid: 77f7399be372467d900fe1e416022441
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lcc.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | LCC "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 4c8dc78381ae4a2d8aba31fa316ef98e
+              name: 'Link Control Card (LCC) "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.lcc.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: lcc
+              trigger_prototypes:
+                - uuid: 5ce8c5209f814476a562c0986cfccab6
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.lcc.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | LCC "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: 92634ad0444f4b0fbaa5e247d34dd758
+          name: System Status Card (SSC) Discovery
+          type: TRAP
+          key: unity.ssc.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: ccbbd93514274913896e14df5a653d5f
+              name: 'System Status Card (SSC) "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.ssc.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: ssc
+              trigger_prototypes:
+                - uuid: ed98b8e594d1474a9efe7b7e76931ea1
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.ssc.health[{#ID}])<>5'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | SSC "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 5e5865e5e4264217b439781aa39ec207
+              name: 'System Status Card (SSC) "{#NAME}": Needs Replacement'
+              type: TRAP
+              key: 'unity.ssc.needsReplacement[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Yes_No
+              tags:
+                - tag: component
+                  value: ssc
+              trigger_prototypes:
+                - uuid: 30baf12c8b8b4fa5ae74a8515a71a7ed
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.ssc.needsReplacement[{#ID}])=1'
+                  name: '[HARDWARE][HIGH] {HOST.NAME} | SSC "{#NAME}" needs replacement'
+                  priority: HIGH
+        - uuid: 77dd3a84ae2c4cc098623b0de958e78b
+          name: 'Connected Host & Multipath Redundancy Discovery'
+          type: TRAP
+          key: unity.host.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 0fc18e2d1b3a428ba5286616b6813c9e
+              name: 'Host "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.host.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: host
+              trigger_prototypes:
+                - uuid: aa48312c9cea46b6895d8adfb094e9b1
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.host.health[{#ID}])<>5'
+                  name: '[MULTIPATH][AVERAGE] {HOST.NAME} | Connected Host "{#NAME}" health: {ITEM.VALUE}'
+                  priority: AVERAGE
+            - uuid: ece0d703819e4c1aa148931baf6c0587
+              name: 'Host "{#NAME}": Total Initiator Paths'
+              type: TRAP
+              key: 'unity.host.pathsTotal[{#ID}]'
+              history: 90d
+              trends: 365d
+              tags:
+                - tag: component
+                  value: host
+            - uuid: 8ec5f77db8d9489bb9f4466b00b00b96
+              name: 'Host "{#NAME}": Logged-In Initiator Paths'
+              type: TRAP
+              key: 'unity.host.pathsLoggedIn[{#ID}]'
+              history: 90d
+              trends: 365d
+              tags:
+                - tag: component
+                  value: host
+              trigger_prototypes:
+                - uuid: c4375bee4c8a40efbb135a905f61e313
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.host.pathsTotal[{#ID}])>0 and max(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}],10m)=0'
+                  name: '[MULTIPATH][CRITICAL] {HOST.NAME} | Host "{#NAME}" lost ALL storage paths (0 logged in)'
+                  priority: DISASTER
+                - uuid: 54a559992d7e404fb030f30b0f5b4781
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.host.pathsTotal[{#ID}])>1 and last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])>0 and last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])<last(/Dell EMC Unity XT by REST API/unity.host.pathsTotal[{#ID}])'
+                  name: '[MULTIPATH][WARNING] {HOST.NAME} | Host "{#NAME}" degraded multipath ({ITEM.LASTVALUE} active)'
+                  priority: WARNING
+        - uuid: 61ff11f7de6a426aa5697656af99fca1
+          name: Replication Session Discovery
+          type: TRAP
+          key: unity.replication.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 3dfec6dfbdbd4b42ad4482816285697e
+              name: 'Replication "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.replication.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: replication
+              trigger_prototypes:
+                - uuid: d2b7cc2c0610492ca003816ba73cb696
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.replication.health[{#ID}])<>5'
+                  name: '[REPLICATION][HIGH] {HOST.NAME} | Session "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: c3492384e55b4b009d34ee616f580e6f
+              name: 'Replication "{#NAME}": Operational Status'
+              type: TRAP
+              key: 'unity.replication.status[{#ID}]'
+              history: 90d
+              trends: 365d
+              tags:
+                - tag: component
+                  value: replication
+            - uuid: d8f0b02052e244879e0a53cebf3ea3b9
+              name: 'Replication "{#NAME}": Sync State'
+              type: TRAP
+              key: 'unity.replication.syncState[{#ID}]'
+              history: 90d
+              trends: 365d
+              tags:
+                - tag: component
+                  value: replication
+              trigger_prototypes:
+                - uuid: f89b00c56a564b1bac626007d5e2d34f
+                  expression: 'change(/Dell EMC Unity XT by REST API/unity.replication.syncState[{#ID}])=1'
+                  name: '[REPLICATION][WARNING] {HOST.NAME} | Session "{#NAME}" sync state changed'
+                  priority: WARNING
+        - uuid: c2ac8e724c704108a0155039d22ce0a0
+          name: NAS Server Discovery
+          type: TRAP
+          key: unity.nasserver.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: f806dbc17d134914a3e08094768a821a
+              name: 'NAS Server "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.nasserver.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: nas
+              trigger_prototypes:
+                - uuid: 8e5c5c1ea8264bc2842aa3fc42bbd5bf
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.nasserver.health[{#ID}])<>5'
+                  name: '[NAS][HIGH] {HOST.NAME} | NAS Server "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+        - uuid: ff16e3c948664446af35f0453f458c6e
+          name: 'Filesystem Capacity & Health Discovery'
+          type: TRAP
+          key: unity.filesystem.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 1b22b3d0957e40b58e1c8f8fcfba135f
+              name: 'Filesystem "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.filesystem.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: filesystem
+              trigger_prototypes:
+                - uuid: 6e9bea8f760d422083d0ea1a29e25852
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.health[{#ID}])<>5'
+                  name: '[NAS][HIGH] {HOST.NAME} | Filesystem "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+            - uuid: 2ceceab83ae042daa2432a646e7539c6
+              name: 'Filesystem "{#NAME}": Total Size'
+              type: TRAP
+              key: 'unity.filesystem.sizeTotal[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: filesystem
+            - uuid: 1b63163243c742499b4b413aa302e9e2
+              name: 'Filesystem "{#NAME}": Used Size'
+              type: TRAP
+              key: 'unity.filesystem.sizeUsed[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: filesystem
+            - uuid: a23bf36558f34c0cb7befcca2fe655de
+              name: 'Filesystem "{#NAME}": Snapshot Allocated Size'
+              type: TRAP
+              key: 'unity.filesystem.snapAllocated[{#ID}]'
+              history: 90d
+              trends: 365d
+              units: B
+              tags:
+                - tag: component
+                  value: filesystem
+            - uuid: cd09c804917348928509352c1c80049a
+              name: 'Filesystem "{#NAME}": Used Percent'
+              type: CALCULATED
+              key: 'unity.filesystem.usedPercent[{#ID}]'
+              delay: 5m
+              history: 90d
+              trends: 365d
+              value_type: FLOAT
+              units: '%'
+              params: '100*last(//unity.filesystem.sizeUsed[{#ID}])/last(//unity.filesystem.sizeTotal[{#ID}])'
+              tags:
+                - tag: component
+                  value: filesystem
+              trigger_prototypes:
+                - uuid: 0c996a9d0586479a98b4f34f4650314e
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])>={$FS.USED.CRIT:"{#NAME}"}'
+                  name: '[CAPACITY][CRITICAL] {HOST.NAME} | Filesystem "{#NAME}" utilization >= {$FS.USED.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: DISASTER
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])<({$FS.USED.CRIT:"{#NAME}"}-3)'
+                - uuid: 79c3fc7751a842ba9a379e92b4caa98f
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])>={$FS.USED.HIGH:"{#NAME}"}'
+                  name: '[CAPACITY][HIGH] {HOST.NAME} | Filesystem "{#NAME}" utilization >= {$FS.USED.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: HIGH
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])<({$FS.USED.HIGH:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][CRITICAL] {HOST.NAME} | Filesystem "{#NAME}" utilization >= {$FS.USED.CRIT:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])>={$FS.USED.CRIT:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])<({$FS.USED.CRIT:"{#NAME}"}-3)'
+                - uuid: c4063dca346040ffbdc312c9f0856ff6
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])>={$FS.USED.WARN:"{#NAME}"}'
+                  name: '[CAPACITY][WARNING] {HOST.NAME} | Filesystem "{#NAME}" utilization >= {$FS.USED.WARN:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                  priority: WARNING
+                  recovery_mode: RECOVERY_EXPRESSION
+                  recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])<({$FS.USED.WARN:"{#NAME}"}-3)'
+                  dependencies:
+                    - name: '[CAPACITY][HIGH] {HOST.NAME} | Filesystem "{#NAME}" utilization >= {$FS.USED.HIGH:"{#NAME}"}% ({ITEM.LASTVALUE})'
+                      expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])>={$FS.USED.HIGH:"{#NAME}"}'
+                      recovery_expression: 'last(/Dell EMC Unity XT by REST API/unity.filesystem.usedPercent[{#ID}])<({$FS.USED.HIGH:"{#NAME}"}-3)'
+        - uuid: c35c36dcd092433184ce05bb58eb5a75
+          name: CIFS Server Discovery
+          type: TRAP
+          key: unity.cifsserver.discovery
+          lifetime: 7d
+          enabled_lifetime_type: DISABLE_NEVER
+          item_prototypes:
+            - uuid: 48393a77aa074481a5fdd17a0fdc96b4
+              name: 'CIFS Server "{#NAME}": Health Status'
+              type: TRAP
+              key: 'unity.cifsserver.health[{#ID}]'
+              history: 90d
+              trends: 365d
+              valuemap:
+                name: Unity_Health_Status
+              tags:
+                - tag: component
+                  value: cifs
+              trigger_prototypes:
+                - uuid: 7762f2bd65a74c9891876d36ed280c82
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.cifsserver.health[{#ID}])<>5'
+                  name: '[NAS][HIGH] {HOST.NAME} | CIFS Server "{#NAME}" health: {ITEM.VALUE}'
+                  priority: HIGH
+      macros:
+        - macro: '{$UNITY.API.PORT}'
+          value: '443'
+          description: Unity REST API HTTPS port
+        - macro: '{$UNITY.API.USER}'
+          description: Unity Read-Only / Operator username
+        - macro: '{$UNITY.API.PASSWORD}'
+          description: Unity API password
+        - macro: '{$UNITY.ZBX.SERVER}'
+          value: 127.0.0.1
+          description: Zabbix Server or Proxy IP for zabbix_sender
+        - macro: '{$UNITY.ZBX.PORT}'
+          value: '10051'
+          description: Zabbix Server or Proxy Trapper port
+        - macro: '{$UNITY.METRIC.INTERVAL}'
+          value: '60'
+          description: Unity historical metric interval in seconds (60 or 300)
+        - macro: '{$UNITY.POWER.WARN}'
+          value: '4200'
+          description: System total power warning threshold in Watts (tuned for Unity 680XT with DAEs)
+        - macro: '{$SYSCAP.USED.WARN}'
+          value: '75'
+          description: 'Array total capacity Tier-1 Warning threshold (%)'
+        - macro: '{$SYSCAP.USED.HIGH}'
+          value: '80'
+          description: 'Array total capacity Tier-2 High threshold (%)'
+        - macro: '{$SYSCAP.USED.CRIT}'
+          value: '85'
+          description: 'Array total capacity Tier-3 Critical threshold (%)'
+        - macro: '{$ARRAY.IOPS.WARN}'
+          value: '100000'
+          description: Array total sustained IOPS warning threshold
+        - macro: '{$LUN.LATENCY.WARN}'
+          value: '15'
+          description: LUN Latency Warning ms (use 5 for All-Flash 680F). Supports per-LUN context macro.
+        - macro: '{$LUN.LATENCY.CRIT}'
+          value: '25'
+          description: LUN Latency Critical ms (use 12 for All-Flash 680F). Supports per-LUN context macro.
+        - macro: '{$LUN.MIN.IOPS.FOR.LATENCY}'
+          value: '20'
+          description: Min IOPS required before latency triggers fire
+        - macro: '{$LUN.QUEUE.WARN}'
+          value: '32'
+          description: LUN Queue Length contention warning
+        - macro: '{$LUN.IOPS.MAX}'
+          value: '15000'
+          description: LUN sustained IOPS warning
+        - macro: '{$LUN.THROUGHPUT.MAX}'
+          value: '524288000'
+          description: LUN sustained throughput warning in B/s (500 MB/s)
+        - macro: '{$LUN.ALLOC.WARN}'
+          value: '75'
+          description: 'Thin LUN capacity Tier-1 Warning threshold (%)'
+        - macro: '{$LUN.ALLOC.HIGH}'
+          value: '80'
+          description: 'Thin LUN capacity Tier-2 High threshold (%)'
+        - macro: '{$LUN.ALLOC.CRIT}'
+          value: '85'
+          description: 'Thin LUN capacity Tier-3 Critical threshold (%)'
+        - macro: '{$LUN.ALLOC.SPIKE}'
+          value: '10'
+          description: 'Thin LUN 1h sudden growth warning %'
+        - macro: '{$LUN.PREDICT.DAYS}'
+          value: 7d
+          description: Thin LUN predicted exhaustion lead time
+        - macro: '{$LUN.SNAP.WARN.PCT}'
+          value: '30'
+          description: 'LUN snapshot space warning % of LUN size (Thick & Thin)'
+        - macro: '{$LUN.SNAP.COUNT.MAX}'
+          value: '16'
+          description: Max snapshot count per LUN warning
+        - macro: '{$POOL.USED.WARN}'
+          value: '75'
+          description: 'Pool capacity Tier-1 Warning threshold (%)'
+        - macro: '{$POOL.USED.HIGH}'
+          value: '80'
+          description: 'Pool capacity Tier-2 High threshold (%)'
+        - macro: '{$POOL.USED.CRIT}'
+          value: '85'
+          description: 'Pool capacity Tier-3 Critical threshold (%)'
+        - macro: '{$POOL.PREDICT.DAYS}'
+          value: 14d
+          description: Pool predicted exhaustion lead time
+        - macro: '{$POOL.SPIKE.PCT}'
+          value: '5'
+          description: 'Pool 1h rapid growth warning %'
+        - macro: '{$POOL.SUBSCRIBED.WARN}'
+          value: '150'
+          description: 'Pool thin over-subscription warning %'
+        - macro: '{$SP.CPU.WARN}'
+          value: '80'
+          description: 'Storage Processor CPU warning %'
+        - macro: '{$SP.DIRTY.CACHE.WARN}'
+          value: '4294967296'
+          description: SP dirty write cache warning in Bytes (4 GiB)
+        - macro: '{$FCPORT.THROUGHPUT.WARN}'
+          value: '1200000000'
+          description: FC Port throughput warning in B/s (~1.2 GB/s for 16Gb FC)
+        - macro: '{$DISK.LATENCY.WARN}'
+          value: '50'
+          description: Physical disk P80 latency warning in ms (50 ms for Hybrid NL-SAS; lower to 15 for All-Flash)
+        - macro: '{$DISK.EOL.WARN.DAYS}'
+          value: '180'
+          description: SSD End-of-Life warning threshold in days
+        - macro: '{$DISK.EOL.CRIT.DAYS}'
+          value: '60'
+          description: SSD End-of-Life critical threshold in days
+        - macro: '{$ENC.TEMP.WARN}'
+          value: '38'
+          description: DPE/DAE enclosure temperature warning (°C)
+        - macro: '{$ENC.TEMP.CRIT}'
+          value: '45'
+          description: DPE/DAE enclosure temperature critical (°C)
+        - macro: '{$FS.USED.WARN}'
+          value: '75'
+          description: 'Filesystem capacity Tier-1 Warning threshold (%)'
+        - macro: '{$FS.USED.HIGH}'
+          value: '80'
+          description: 'Filesystem capacity Tier-2 High threshold (%)'
+        - macro: '{$FS.USED.CRIT}'
+          value: '85'
+          description: 'Filesystem capacity Tier-3 Critical threshold (%)'
+      valuemaps:
+        - uuid: 00d4d013a7c3429a87510590874d3bf9
+          name: Unity_Health_Status
+          mappings:
+            - value: '0'
+              newvalue: UNKNOWN
+            - value: '5'
+              newvalue: OK
+            - value: '7'
+              newvalue: OK_BUT
+            - value: '10'
+              newvalue: DEGRADED
+            - value: '15'
+              newvalue: MINOR
+            - value: '20'
+              newvalue: MAJOR
+            - value: '25'
+              newvalue: CRITICAL
+            - value: '30'
+              newvalue: NON_RECOVERABLE
+        - uuid: ca50f2c3c5f247fe8c6d55435b8fec1b
+          name: Unity_Provisioning_Type
+          mappings:
+            - value: '0'
+              newvalue: Thick
+            - value: '1'
+              newvalue: Thin
+        - uuid: b4d4f2c0c2da4d2ba55ceb7aaa371ad0
+          name: Unity_Yes_No
+          mappings:
+            - value: '0'
+              newvalue: 'No'
+            - value: '1'
+              newvalue: 'Yes'
+        - uuid: 9d5a4dfa9d6d4b739ff850aa4fd0f0f6
+          name: Unity_Link_Status
+          mappings:
+            - value: '0'
+              newvalue: Link Down
+            - value: '1'
+              newvalue: Link Up

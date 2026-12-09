@@ -1,0 +1,164 @@
+zabbix_export:
+  version: '7.2'
+  host_groups:
+    - uuid: 899153c4e7e74fc5b5b383cd33dec9bf
+      name: Storage
+  hosts:
+    - host: DC1-SAN01-UNITY-XT
+      name: DC1-SAN01-UNITY-XT
+      description: 'Datacenter DC1 | Primary SAN Array: Dell EMC Unity XT | Capacity Policy: 75% Warn / 80% High / 85% Crit'
+      templates:
+        - name: Dell EMC Unity XT by REST API
+      groups:
+        - name: Storage
+      interfaces:
+        - ip: 192.0.2.10
+          interface_ref: if1
+      tags:
+        - tag: datacenter
+          value: DC1
+        - tag: role
+          value: SAN-Storage
+        - tag: vendor
+          value: Dell-EMC
+        - tag: model
+          value: Unity-XT
+        - tag: tier-policy
+          value: 75-80-85
+      macros:
+        - macro: '{$UNITY.API.USER}'
+          value: unity_readonly
+          description: Unity REST API Read-Only / Operator username
+        - macro: '{$UNITY.API.PASSWORD}'
+          type: SECRET_TEXT
+          description: Unity REST API password (enter secret value after import)
+        - macro: '{$UNITY.API.PORT}'
+          value: '443'
+          description: Unity Management HTTPS port
+        - macro: '{$UNITY.ZBX.SERVER}'
+          value: 127.0.0.1
+          description: Zabbix Server / Proxy IP for zabbix_sender
+        - macro: '{$UNITY.ZBX.PORT}'
+          value: '10051'
+          description: Zabbix Server / Proxy Trapper port
+        - macro: '{$UNITY.METRIC.INTERVAL}'
+          value: '60'
+          description: Collector interval in seconds
+        - macro: '{$SYSCAP.USED.WARN}'
+          value: '75'
+          description: 'System Total Capacity — Tier-1 Warning (%)'
+        - macro: '{$SYSCAP.USED.HIGH}'
+          value: '80'
+          description: 'System Total Capacity — Tier-2 High (%)'
+        - macro: '{$SYSCAP.USED.CRIT}'
+          value: '85'
+          description: 'System Total Capacity — Tier-3 Critical (%)'
+        - macro: '{$POOL.USED.WARN}'
+          value: '75'
+          description: 'Storage Pool Capacity — Tier-1 Warning (%)'
+        - macro: '{$POOL.USED.HIGH}'
+          value: '80'
+          description: 'Storage Pool Capacity — Tier-2 High (%)'
+        - macro: '{$POOL.USED.CRIT}'
+          value: '85'
+          description: 'Storage Pool Capacity — Tier-3 Critical (%)'
+        - macro: '{$POOL.PREDICT.DAYS}'
+          value: 14d
+          description: Storage Pool exhaustion forecast window
+        - macro: '{$POOL.SPIKE.PCT}'
+          value: '5'
+          description: 'Storage Pool 1-hour rapid growth alert (%)'
+        - macro: '{$POOL.SUBSCRIBED.WARN}'
+          value: '150'
+          description: 'Storage Pool thin over-subscription warning (%)'
+        - macro: '{$LUN.ALLOC.WARN}'
+          value: '75'
+          description: 'Thin LUN Capacity — Tier-1 Warning (%) [Ignores Thick]'
+        - macro: '{$LUN.ALLOC.HIGH}'
+          value: '80'
+          description: 'Thin LUN Capacity — Tier-2 High (%) [Ignores Thick]'
+        - macro: '{$LUN.ALLOC.CRIT}'
+          value: '85'
+          description: 'Thin LUN Capacity — Tier-3 Critical (%) [Ignores Thick]'
+        - macro: '{$LUN.ALLOC.SPIKE}'
+          value: '10'
+          description: 'Thin LUN 1-hour rapid growth alert (%)'
+        - macro: '{$LUN.PREDICT.DAYS}'
+          value: 7d
+          description: Thin LUN exhaustion forecast window
+        - macro: '{$LUN.SNAP.WARN.PCT}'
+          value: '30'
+          description: 'LUN Snapshot overhead warning (% of LUN size — Thick & Thin)'
+        - macro: '{$LUN.SNAP.COUNT.MAX}'
+          value: '16'
+          description: LUN maximum snapshot count warning
+        - macro: '{$FS.USED.WARN}'
+          value: '75'
+          description: 'NAS Filesystem Capacity — Tier-1 Warning (%)'
+        - macro: '{$FS.USED.HIGH}'
+          value: '80'
+          description: 'NAS Filesystem Capacity — Tier-2 High (%)'
+        - macro: '{$FS.USED.CRIT}'
+          value: '85'
+          description: 'NAS Filesystem Capacity — Tier-3 Critical (%)'
+        - macro: '{$UNITY.POWER.WARN}'
+          value: '4200'
+          description: System power consumption warning (Watts)
+        - macro: '{$ARRAY.IOPS.WARN}'
+          value: '100000'
+          description: Array total sustained IOPS warning (ops/s)
+        - macro: '{$LUN.LATENCY.WARN}'
+          value: '15'
+          description: Default MIX/General LUN latency warning (ms)
+        - macro: '{$LUN.LATENCY.CRIT}'
+          value: '25'
+          description: Default MIX/General LUN latency critical (ms)
+        - macro: '{$LUN.MIN.IOPS.FOR.LATENCY}'
+          value: '20'
+          description: Minimum IOPS gate before latency triggers fire
+        - macro: '{$LUN.QUEUE.WARN}'
+          value: '32'
+          description: LUN I/O queue contention warning
+        - macro: '{$LUN.IOPS.MAX}'
+          value: '15000'
+          description: LUN sustained IOPS warning (ops/s)
+        - macro: '{$LUN.THROUGHPUT.MAX}'
+          value: '524288000'
+          description: LUN sustained throughput warning (500 MB/s)
+        - macro: '{$SP.CPU.WARN}'
+          value: '80'
+          description: 'Storage Processor CPU warning (%)'
+        - macro: '{$SP.DIRTY.CACHE.WARN}'
+          value: '4294967296'
+          description: SP dirty write cache warning (4 GiB)
+        - macro: '{$FCPORT.THROUGHPUT.WARN}'
+          value: '1200000000'
+          description: FC Front-End Port throughput warning (~1.2 GB/s)
+        - macro: '{$DISK.LATENCY.WARN}'
+          value: '50'
+          description: Physical disk sustained P80 latency warning (ms / 15m)
+        - macro: '{$DISK.EOL.WARN.DAYS}'
+          value: '180'
+          description: SSD write-endurance EOL warning (days)
+        - macro: '{$DISK.EOL.CRIT.DAYS}'
+          value: '60'
+          description: SSD write-endurance EOL critical (days)
+        - macro: '{$ENC.TEMP.WARN}'
+          value: '38'
+          description: DPE/DAE enclosure temperature warning (C)
+        - macro: '{$ENC.TEMP.CRIT}'
+          value: '45'
+          description: DPE/DAE enclosure temperature critical (C)
+        - macro: '{$LUN.LATENCY.WARN:regex:".*_SSD_.*"}'
+          value: '5'
+          description: SSD Tier LUN Latency Warning (5 ms)
+        - macro: '{$LUN.LATENCY.CRIT:regex:".*_SSD_.*"}'
+          value: '12'
+          description: SSD Tier LUN Latency Critical (12 ms)
+        - macro: '{$LUN.LATENCY.WARN:regex:".*_NL_.*"}'
+          value: '30'
+          description: Near-Line SAS Tier LUN Latency Warning (30 ms)
+        - macro: '{$LUN.LATENCY.CRIT:regex:".*_NL_.*"}'
+          value: '50'
+          description: Near-Line SAS Tier LUN Latency Critical (50 ms)
+      inventory_mode: DISABLED

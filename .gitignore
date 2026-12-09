@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local secrets & production host exports (NEVER commit real credentials)
+*.env
+.env*
+*secret*
+*credentials*
+zabbix/*-prod*.yaml
+zabbix/*-local*.yaml
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
