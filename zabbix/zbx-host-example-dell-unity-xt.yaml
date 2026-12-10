@@ -161,4 +161,10 @@ zabbix_export:
         - macro: '{$LUN.LATENCY.CRIT:regex:".*_NL_.*"}'
           value: '50'
           description: Near-Line SAS Tier LUN Latency Critical (50 ms)
+        - macro: '{$HOST.PATHS.MIN}'
+          value: '4'
+          description: 'Default minimum required active multipath paths per host'
+        - macro: '{$HOST.PATHS.MIN:regex:"^backup-.*"}'
+          value: '2'
+          description: 'Example: 2-path minimum override for backup/secondary hosts'
       inventory_mode: DISABLED

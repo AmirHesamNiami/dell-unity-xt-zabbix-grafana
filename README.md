@@ -51,7 +51,9 @@ Designed as an open-source enterprise storage monitoring solution that combines 
   - Uniform `75% Warning / 80% High / 85% Critical` across System Capacity, Storage Pools, Thin LUNs, and NAS Filesystems, with hysteresis (`-3%`) and trigger dependency chains to prevent alert storms.
   - Hybrid-array friendly disk latency alerting using `percentile(..., 15m, 80)` instead of raw averages to eliminate false alarms from NL-SAS flush spikes.
   - Tier-aware regex context macros for SSD (`5ms/12ms`) vs. Near-Line SAS (`30ms/50ms`) LUNs.
-- **Full Hardware, Alerts & Connectivity Coverage (21 LLD Rules, 101 NOC-Formatted Triggers)**
+- **Management Availability & Alert Suppression:** Native ICMP ping (`icmpping`) `DISASTER` alerting with automatic dependency suppression across all 6 collector triggers during management network outages.
+- **Macro-Driven Multipath Redundancy (`{$HOST.PATHS.MIN}`):** Eliminates false multipath warnings caused by stale `Logged In: No` initiator records in Unisphere, with per-host and regex context macro overrides (e.g. 4-path production clusters vs. 2-path backup hosts).
+- **Full Hardware, Alerts & Connectivity Coverage (21 LLD Rules, 102 NOC-Formatted Triggers)**
   - Unisphere Active Alerts (Critical/Error/Warning counts + latest message).
   - Storage Processors, DPE/DAE Enclosures (temperature & power), PSUs, Fans, BBUs, Memory, I/O Modules, LCCs, SSCs, FAST Cache, and SSD write-endurance EOL countdown.
   - FC/Ethernet/SAS port link-down detection (active ports only — zero noise on unused ports), Host Multipath initiator path redundancy, Replication sessions, NAS/CIFS servers, and Filesystems.
@@ -65,7 +67,7 @@ dell-unity-xt-zabbix-grafana/
 ├── collector/
 │   └── dell_unity_xt_collector.py                       # Unified Python REST API collector
 ├── zabbix/
-│   ├── zbx-template-dell-unity-xt-rest-api.yaml         # Zabbix 7.2+ template (21 LLD rules, 101 triggers)
+│   ├── zbx-template-dell-unity-xt-rest-api.yaml         # Zabbix 7.2+ template (21 LLD rules, 102 triggers)
 │   └── zbx-host-example-dell-unity-xt.yaml              # Sanitized example host with 75/80/85% macros
 ├── grafana/
 │   └── grafana-dashboard-dell-unity-xt-enterprise.json  # 62-panel Grafana dashboard
@@ -99,6 +101,14 @@ Ensure `Timeout=30` is configured in `/etc/zabbix/zabbix_server.conf` (recommend
 ```bash
 sudo sed -i 's/^#\?Timeout=.*/Timeout=30/' /etc/zabbix/zabbix_server.conf
 sudo systemctl restart zabbix-server
+```
+
+Verify `fping` permissions on the Zabbix Server / Proxy so native `icmpping` availability checks succeed:
+
+```bash
+FPING_BIN=$(which fping)
+sudo chown root:zabbix "$FPING_BIN"
+sudo chmod 4710 "$FPING_BIN"
 ```
 
 ### 2. Import the Zabbix 7.2+ Template & Example Host
@@ -148,6 +158,7 @@ Each command should print `0` on the final line and report `failed: 0` from `zab
 | SSD Tier LUN Latency (`regex:".*_SSD_.*"`) | `5 ms` | — | `12 ms` |
 | NL-SAS Tier LUN Latency (`regex:".*_NL_.*"`) | `30 ms` | — | `50 ms` |
 | Physical Disk Latency (`{$DISK.LATENCY.WARN}`, P80 / 15m) | `50 ms` | — | — |
+| Host Multipath Minimum (`{$HOST.PATHS.MIN}`) | `4 active paths` (supports `regex` / per-host overrides) | — | — |
 
 Per-object overrides are supported via Zabbix context macros (e.g. `{$POOL.USED.CRIT:"POOL_NAME"}`).
 

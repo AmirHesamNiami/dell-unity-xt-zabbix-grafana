@@ -14,6 +14,26 @@ zabbix_export:
       groups:
         - name: Templates/SAN
       items:
+        - uuid: 8c83550693bf413892f39e79d6761623
+          name: 'ICMP: Ping Status'
+          type: SIMPLE
+          key: icmpping
+          delay: 1m
+          history: 90d
+          trends: 365d
+          valuemap:
+            name: Unity_ICMP_Status
+          tags:
+            - tag: component
+              value: availability
+            - tag: metric
+              value: icmp
+          triggers:
+            - uuid: cb7c1ee35d0846a691245e7b2bc26029
+              expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
+              name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+              priority: DISASTER
+              description: 'Unity Management IP did not respond to 3 consecutive ICMP ping checks.'
         - uuid: 1f9c2a2b28464dd4a5558d423f892094
           name: 'Collector: Discovery (LLD)'
           type: EXTERNAL
@@ -29,10 +49,16 @@ zabbix_export:
               expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=discovery","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],#3)>0'
               name: '[COLLECTOR] {HOST.NAME} | Discovery script failed (3x)'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
             - uuid: 7fa4df68f1ad4657ab5fd1d49c679f75
               expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=discovery","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],1h)=1'
               name: '[COLLECTOR] {HOST.NAME} | Discovery data missing for 1h'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
         - uuid: d5921ec9f180480ea31d001c19574c87
           name: 'Collector: Performance & Alerts (Fast)'
           type: EXTERNAL
@@ -48,10 +74,16 @@ zabbix_export:
               expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=fast","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}","--interval={$UNITY.METRIC.INTERVAL}"],#3)>0'
               name: '[COLLECTOR] {HOST.NAME} | Fast performance collector failed (3x)'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
             - uuid: 4ff00e5224624a18a7dfed546b6bd087
               expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=fast","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}","--interval={$UNITY.METRIC.INTERVAL}"],15m)=1'
               name: '[COLLECTOR] {HOST.NAME} | Performance telemetry missing for 15m'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
         - uuid: 700a6215fbe94c3c95035bb523c80b31
           name: 'Collector: Hardware & Inventory (Slow)'
           type: EXTERNAL
@@ -67,10 +99,16 @@ zabbix_export:
               expression: 'min(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=slow","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],#3)>0'
               name: '[COLLECTOR] {HOST.NAME} | Slow hardware collector failed (3x)'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
             - uuid: 8e5fc004f63d482185c2b712cb1ab4f1
               expression: 'nodata(/Dell EMC Unity XT by REST API/dell_unity_xt_collector.py["--ip={HOST.IP}","--port={$UNITY.API.PORT}","--user={$UNITY.API.USER}","--password={$UNITY.API.PASSWORD}","--host={HOST.HOST}","--mode=slow","--zbx-server={$UNITY.ZBX.SERVER}","--zbx-port={$UNITY.ZBX.PORT}"],30m)=1'
               name: '[COLLECTOR] {HOST.NAME} | Hardware telemetry missing for 30m'
               priority: HIGH
+              dependencies:
+                - name: '[AVAILABILITY][CRITICAL] {HOST.NAME} | Management IP unreachable by ICMP ping'
+                  expression: 'max(/Dell EMC Unity XT by REST API/icmpping,#3)=0'
         - uuid: 7ad37bbc0b524c10abbf06fde7242f12
           name: 'System: Model'
           type: TRAP
@@ -2164,7 +2202,7 @@ zabbix_export:
                   name: '[MULTIPATH][CRITICAL] {HOST.NAME} | Host "{#NAME}" lost ALL storage paths (0 logged in)'
                   priority: DISASTER
                 - uuid: 54a559992d7e404fb030f30b0f5b4781
-                  expression: 'last(/Dell EMC Unity XT by REST API/unity.host.pathsTotal[{#ID}])>1 and last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])>0 and last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])<last(/Dell EMC Unity XT by REST API/unity.host.pathsTotal[{#ID}])'
+                  expression: 'last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])>0 and last(/Dell EMC Unity XT by REST API/unity.host.pathsLoggedIn[{#ID}])<{$HOST.PATHS.MIN:"{#NAME}"}'
                   name: '[MULTIPATH][WARNING] {HOST.NAME} | Host "{#NAME}" degraded multipath ({ITEM.LASTVALUE} active)'
                   priority: WARNING
         - uuid: 61ff11f7de6a426aa5697656af99fca1
@@ -2474,6 +2512,9 @@ zabbix_export:
         - macro: '{$FS.USED.CRIT}'
           value: '85'
           description: 'Filesystem capacity Tier-3 Critical threshold (%)'
+        - macro: '{$HOST.PATHS.MIN}'
+          value: '4'
+          description: 'Minimum required active multipath initiator paths per host (override per host/cluster with context macro)'
       valuemaps:
         - uuid: 00d4d013a7c3429a87510590874d3bf9
           name: Unity_Health_Status
@@ -2515,3 +2556,10 @@ zabbix_export:
               newvalue: Link Down
             - value: '1'
               newvalue: Link Up
+        - uuid: 5cb14c485dcb442eb2cec539fbc05c9f
+          name: Unity_ICMP_Status
+          mappings:
+            - value: '0'
+              newvalue: Down
+            - value: '1'
+              newvalue: Up
