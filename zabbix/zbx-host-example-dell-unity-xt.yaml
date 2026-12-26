@@ -1,5 +1,5 @@
 zabbix_export:
-  version: '7.2'
+  version: '7.0'
   host_groups:
     - uuid: 899153c4e7e74fc5b5b383cd33dec9bf
       name: Storage
