@@ -86,7 +86,7 @@ dell-unity-xt-zabbix-grafana/
 │   ├── zbx-template-dell-unity-xt-rest-api.yaml         # Zabbix 7.0+ (LTS & 8.0) template (21 LLD rules, 102 triggers)
 │   └── zbx-host-example-dell-unity-xt.yaml              # Sanitized example host with 75/80/85% macros
 ├── grafana/
-│   └── grafana-dashboard-dell-unity-xt-enterprise.json  # 62-panel Grafana dashboard
+│   └── grafana-dashboard-dell-unity-xt-tabbed-v13.json  # 7-tab Grafana 13 dashboard (Schema v2)
 ├── docs/
 │   └── screenshots/                                     # Visual architecture & dashboard previews
 ├── requirements.txt
@@ -158,7 +158,7 @@ Each command should print `0` on the final line and report `failed: 0` from `zab
 ### 4. Import the Grafana Dashboard
 
 1. Open Grafana → **Dashboards → New → Import**.
-2. Upload `grafana/grafana-dashboard-dell-unity-xt-enterprise.json`.
+2. Upload `grafana/grafana-dashboard-dell-unity-xt-tabbed-v13.json`.
 3. Select your **Zabbix Datasource**, **Host Group**, and **Unity Storage** host from the top variables, then save the dashboard.
 
 ---
