@@ -22,12 +22,28 @@ Designed as an open-source enterprise storage monitoring solution that combines 
 
 ---
 
+## What's New in v2.0 (Zabbix 8.0 & Grafana 13 Upgrade)
+
+- **Native 7-Tab Transparent Grafana 13 Dashboard** (`grafana/grafana-dashboard-dell-unity-xt-tabbed-v13.json`):
+  - Full `v2beta1` `TabsLayout` redesign with 7 dedicated views, transparent panels, and Top-N descending Bar Gauges.
+  - Full **Zabbix 8.0 & Grafana 13 compatibility** (`useTrends: "false"` to avoid Zabbix 8.0 `trend.get` `sortfield` errors, and string-typed function parameters).
+  - Fixed **Thick LUNs Real Usage (from vCenter)** deduplication (`reduce → sortBy`) and inverted **Collector Status** mapping (`0 = OK`, `1 = FAIL`).
+  - Added **Management HTTPS (443)** reachability & response-time KPI cards.
+- **Zabbix Template Enhancements** (`zabbix/zbx-template-dell-unity-xt-rest-api.yaml`):
+  - Added **`Management HTTPS Reachability (443)`** (30s) & **`Response Time`** (1m) items + **`Disaster`** outage trigger.
+  - Redesigned **dynamic `TRESPASS` triggers** (LUN-count independent): **`Disaster`** when all LUNs run on a single SP, and **`Warning`** on 15m SP ownership change with automatic failback recovery.
+  - Promoted 7 critical hardware/link triggers (`Pool`, `DPE`, `BBU`, `LUN` health, `SP needs replacement`, `Active FC/SAS Port LINK DOWN`) to **`Disaster`**.
+  - Set `{$HOST.PATHS.MIN} = 2` for clean 2-path multipath alerting and disabled unsupported/fping6 items (`0` unsupported items).
+  - Supports **Zabbix Secret Macro (`{$UNITY.API.PASSWORD}`)** so no local `.env` password file is required on Zabbix Proxies.
+
+---
+
 ## Compatibility & Version Support
 
 | Component | Supported Versions | Notes |
 | :--- | :--- | :--- |
 | **Zabbix Server / Proxy** | **7.2, 7.4, 8.0+ (`7.2+`)** | Exported in `7.2` YAML schema with strict RFC 4122 UUIDv4 identifiers. Zabbix natively forward-imports `7.2` templates and hosts into all newer releases (`7.4`, `8.0`, etc.) with automatic schema conversion. |
-| **Grafana** | **10.x / 11.x / 12.x** | Requires the official **Zabbix Datasource** plugin (`alexanderzobnin-zabbix-app`). |
+| **Grafana** | **10.x / 11.x / 12.x / 13.x** | Requires the official **Zabbix Datasource** plugin (`alexanderzobnin-zabbix-app`). |
 | **Dell EMC Unity XT** | **Unity OE 5.x (including 5.5+)** | Automatic HTTP `422` field stripping + automatic `metricValue` → 4-path chunked Real-Time fallback. |
 | **Python Runtime** | **Python 3.8 – 3.13+** | Only requires `requests` and `urllib3`. Tested with SELinux Enforcing (`zabbix_script_exec_t`). |
 
