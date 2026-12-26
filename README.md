@@ -1,6 +1,6 @@
-# Dell EMC Unity XT — Enterprise Monitoring for Zabbix 7.2+ & Grafana
+# Dell EMC Unity XT — Enterprise Monitoring for Zabbix & Grafana
 
-Production-grade, single-host monitoring stack for **Dell EMC Unity XT** (380 / 480 / 680 / 880 & All-Flash models) using **Zabbix 7.2+**, **Grafana**, and a resilient Python REST API collector.
+Production-grade, single-host monitoring stack for **Dell EMC Unity XT** (380 / 480 / 680 / 880 & All-Flash models) using **Zabbix (7.0 LTS / 8.0+)**, **Grafana**, and a resilient Python REST API collector.
 
 Designed as an open-source enterprise storage monitoring solution that combines **deep SAN performance telemetry**, **complete hardware & environmental health**, **Unisphere active alerts**, **Thin/Thick LUN capacity intelligence**, **multipath redundancy**, and **NAS/Replication monitoring** inside one unified Zabbix host.
 
@@ -17,7 +17,7 @@ Designed as an open-source enterprise storage monitoring solution that combines 
 ### 3. Capacity Intelligence (Thin vs. Thick), Hardware Matrix & Multipath
 ![Grafana Capacity & Hardware](docs/screenshots/03-grafana-capacity-hardware.png)
 
-### 4. Zabbix 7.2+ 3-Tier Policy (75% / 80% / 85%) & NOC Alerting
+### 4. Zabbix 3-Tier Policy (75% / 80% / 85%) & NOC Alerting
 ![Zabbix NOC Alerting](docs/screenshots/04-zabbix-noc-alerting.png)
 
 ---
@@ -42,7 +42,7 @@ Designed as an open-source enterprise storage monitoring solution that combines 
 
 | Component | Supported Versions | Notes |
 | :--- | :--- | :--- |
-| **Zabbix Server / Proxy** | **7.2, 7.4, 8.0+ (`7.2+`)** | Exported in `7.2` YAML schema with strict RFC 4122 UUIDv4 identifiers. Zabbix natively forward-imports `7.2` templates and hosts into all newer releases (`7.4`, `8.0`, etc.) with automatic schema conversion. |
+| **Zabbix Server / Proxy** | **7.0 LTS, 7.x, 8.0+ (`7.0+`)** | Exported in `7.0` YAML schema with strict RFC 4122 UUIDv4 identifiers. Zabbix natively forward-imports `7.0` templates and hosts into all newer releases (`7.4`, `8.0`, etc.) with automatic schema conversion. |
 | **Grafana** | **10.x / 11.x / 12.x / 13.x** | Requires the official **Zabbix Datasource** plugin (`alexanderzobnin-zabbix-app`). |
 | **Dell EMC Unity XT** | **Unity OE 5.x (including 5.5+)** | Automatic HTTP `422` field stripping + automatic `metricValue` → 4-path chunked Real-Time fallback. |
 | **Python Runtime** | **Python 3.8 – 3.13+** | Only requires `requests` and `urllib3`. Tested with SELinux Enforcing (`zabbix_script_exec_t`). |
@@ -83,7 +83,7 @@ dell-unity-xt-zabbix-grafana/
 ├── collector/
 │   └── dell_unity_xt_collector.py                       # Unified Python REST API collector
 ├── zabbix/
-│   ├── zbx-template-dell-unity-xt-rest-api.yaml         # Zabbix 7.2+ template (21 LLD rules, 102 triggers)
+│   ├── zbx-template-dell-unity-xt-rest-api.yaml         # Zabbix 7.0+ (LTS & 8.0) template (21 LLD rules, 102 triggers)
 │   └── zbx-host-example-dell-unity-xt.yaml              # Sanitized example host with 75/80/85% macros
 ├── grafana/
 │   └── grafana-dashboard-dell-unity-xt-enterprise.json  # 62-panel Grafana dashboard
@@ -127,7 +127,7 @@ sudo chown root:zabbix "$FPING_BIN"
 sudo chmod 4710 "$FPING_BIN"
 ```
 
-### 2. Import the Zabbix 7.2+ Template & Example Host
+### 2. Import the Zabbix Template & Example Host
 
 1. Go to **Data collection → Templates → Import** and import `zabbix/zbx-template-dell-unity-xt-rest-api.yaml` (check both **Create new** and **Update existing**).
 2. Go to **Data collection → Hosts → Import** and import `zabbix/zbx-host-example-dell-unity-xt.yaml`.
