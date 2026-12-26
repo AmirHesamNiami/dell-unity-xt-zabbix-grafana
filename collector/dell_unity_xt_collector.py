@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Dell EMC Unity XT Enterprise Collector for Zabbix 7.2+
+Dell EMC Unity XT Enterprise Collector for Zabbix (7.0 LTS / 8.0+)
 Optimized for Unity OE 5.x (including 5.5.x):
 - Probes Historical Metrics (/api/types/metricValue/instances) cleanly WITHOUT per_page/interval bloat
 - If Historical returns HTTP 500 (0x7d13001), immediately switches to chunked Real-Time Metrics
@@ -864,7 +864,7 @@ def run_slow(client: UnityClient, host: str, zbx_server: str, zbx_port: int, deb
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Dell EMC Unity XT Enterprise Collector for Zabbix 7.2+")
+    parser = argparse.ArgumentParser(description="Dell EMC Unity XT Enterprise Collector for Zabbix (7.0 LTS / 8.0+)")
     parser.add_argument("--ip", required=True, help="Unity Management IP or FQDN")
     parser.add_argument("--port", type=int, default=443, help="Unity HTTPS Port (default: 443)")
     parser.add_argument("--user", required=True, help="Unity REST API username")
