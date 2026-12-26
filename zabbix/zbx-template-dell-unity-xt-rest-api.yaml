@@ -1,5 +1,5 @@
 zabbix_export:
-  version: '8.0'
+  version: '7.0'
   template_groups:
     - uuid: 7c2cb727f85b492d88cd56e17127c64d
       name: Templates/SAN
@@ -8,7 +8,7 @@ zabbix_export:
       template: 'Dell EMC Unity XT by REST API'
       name: 'Dell EMC Unity XT by REST API'
       description: |
-        Dell EMC Unity XT by REST API Template for Zabbix 7.2+.
+        Dell EMC Unity XT by REST API Template for Zabbix 7.0+ (LTS & 8.0).
         Unifies STOR2RRD Performance, Full Hardware & Environmental Sensors, Unisphere Alerts, Data Reduction Efficiency, Host Multipath, Replication, and NAS/Filesystem monitoring in one host.
         Requires dell_unity_xt_collector.py in /usr/lib/zabbix/externalscripts/.
       groups:
