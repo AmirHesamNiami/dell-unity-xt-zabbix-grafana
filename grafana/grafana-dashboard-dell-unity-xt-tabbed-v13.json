@@ -12450,7 +12450,7 @@
         }
       }
     ],
-    "description": "7-Tab Transparent Grafana 13 Dashboard for Dell EMC Unity XT (Zabbix 7.2 / 8.0 compatible). Created by AmirhesamNiami."
+    "description": "7-Tab Transparent Grafana 13 Dashboard for Dell EMC Unity XT (Zabbix 7.0 LTS / 8.0+ compatible). Created by AmirhesamNiami."
   },
   "status": {
     "conversion": {
